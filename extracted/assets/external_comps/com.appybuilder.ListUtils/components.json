@@ -1,0 +1,69 @@
+[{
+ "categoryString": "EXTENSION",
+ "nonVisible": "true",
+ "iconName": "http://www.appybuilder.com/extensions/icons/extensionIcon.png",
+ "methods": [
+  {
+   "deprecated": "false",
+   "name": "RemoveDuplicates",
+   "description": "Removes duplicates from list. <br/><p>If ignoreCase is true, then it ignores case-sensitive. For example 'a' and 'A' will be treated same",
+   "params": [
+    {
+     "name": "list",
+     "type": "list"
+    },
+    {
+     "name": "ignoreCase",
+     "type": "boolean"
+    }
+   ],
+   "returnType": "list"
+  },
+  {
+   "deprecated": "false",
+   "name": "Reverse",
+   "description": "Reverses a list from bottom to top",
+   "params": [{
+    "name": "list",
+    "type": "list"
+   }],
+   "returnType": "list"
+  },
+  {
+   "deprecated": "false",
+   "name": "Shuffle",
+   "description": "Shuffles a list",
+   "params": [{
+    "name": "list",
+    "type": "list"
+   }],
+   "returnType": "list"
+  },
+  {
+   "deprecated": "false",
+   "name": "SortList",
+   "description": "Sorts a list in ascending or descending. 1=ascending, -1=descending",
+   "params": [
+    {
+     "name": "list",
+     "type": "list"
+    },
+    {
+     "name": "sortOrder",
+     "type": "number"
+    }
+   ],
+   "returnType": "list"
+  }
+ ],
+ "blockProperties": [],
+ "helpUrl": "",
+ "type": "com.appybuilder.ListUtils.ListUtils",
+ "version": "2",
+ "external": "true",
+ "showOnPalette": "true",
+ "name": "ListUtils",
+ "helpString": "Join AppyBuilder Community at <a href=\"http://Community.AppyBuilder.com\" target=\"ab\">http://Community.AppyBuilder.com<\/a> <p>AppyBuilder List utility component that can be used to manipulate a list and perform such functions as shuffling, sorting, reversing, etc.",
+ "properties": [],
+ "events": []
+}]

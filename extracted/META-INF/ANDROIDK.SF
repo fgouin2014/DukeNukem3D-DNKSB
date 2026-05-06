@@ -1,0 +1,845 @@
+Signature-Version: 1.0
+SHA1-Digest-Manifest-Main-Attributes: EozJp85zy7olz0cgQ6iDsGMj6K4=
+Created-By: 1.7.0_151 (Oracle Corporation)
+SHA1-Digest-Manifest: w9QDb/l9ujn6weg44wOOB2lpD44=
+
+Name: assets/DAMNIT.mp3
+SHA1-Digest: EwjIyR2tIKqlUoGPHwf0mjx5JJI=
+
+Name: res/anim/slide_out.xml
+SHA1-Digest: V0B8fPNpa9nz7wcoITnEbRfiuWU=
+
+Name: assets/HAPPEN.mp3
+SHA1-Digest: wTQVmcVTbBgDk+z9h70FuzPBMS4=
+
+Name: assets/LOOKIN.mp3
+SHA1-Digest: h3wYLakCCdDnh6MwgL+juTaXpAI=
+
+Name: res/drawable-hdpi-v4/ic_person_black_24dp.png
+SHA1-Digest: SptMSldXdNsl07PFtgu3ixDuTtU=
+
+Name: res/layout/alertdialog.xml
+SHA1-Digest: pfoFBAT/+kxnOhxQbnv/e+vmJz4=
+
+Name: res/layout-v17/alertdialog3.xml
+SHA1-Digest: KBq/B4naXh2NeyRGsvfasjCbOYU=
+
+Name: assets/NEEDED.mp3
+SHA1-Digest: OEIvWwL1+zYAFp55Ni/JXJOHSUs=
+
+Name: res/layout/simple_spinner_item_3.xml
+SHA1-Digest: Z87bIMwY4Wxd2ahCsPR1fv1SM6A=
+
+Name: res/drawable/curved_shape2.xml
+SHA1-Digest: 9jEbvninpO/5yHctVFzhvzSfLK8=
+
+Name: assets/PISSIN.mp3
+SHA1-Digest: NJaTKauYoEAzz2pTVtTIpswTS3o=
+
+Name: res/anim/pop_in.xml
+SHA1-Digest: eF0jhl5P9cCyu+DvYm0oa1Xq56s=
+
+Name: res/drawable-hdpi-v4/ic_check_black_24dp.png
+SHA1-Digest: lWDxzB0xQCfZK/HgKgssu+/3Wdo=
+
+Name: assets/SUKIT.mp3
+SHA1-Digest: wXGEVvzqGaa/e9o0c2wwInzp0yE=
+
+Name: res/layout-v17/styledtoast_layout.xml
+SHA1-Digest: 2Y9ufmBN96CD85oEDSSjRqXRUbY=
+
+Name: assets/EATSHT.mp3
+SHA1-Digest: pRL4pVX1s4FgaKTrnxqTw1jya2E=
+
+Name: res/anim/material_slide_ltr_enter.xml
+SHA1-Digest: UzEzMC/k91jTWtmBPDLYo0Gvkfo=
+
+Name: res/drawable-ldpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: y5OP/Rp55BFyNu0A9dECTBsGZcg=
+
+Name: assets/DSCREM38.mp3
+SHA1-Digest: U+Y4zH5Svz+P8cbg7/64Rg12Yp8=
+
+Name: assets/099.mp3
+SHA1-Digest: cvNnMu7KbMw7PAx4KXjqckdF5Ns=
+
+Name: res/drawable-xhdpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: 3iegYLR7G/qH+LZz1+jCbnSwZts=
+
+Name: assets/external_comps/com.puravidaapps.TaifunFile/files/AndroidR
+ untime.jar
+SHA1-Digest: WMibLHofuuoA4OfAaLvFfdKXsko=
+
+Name: res/drawable-xhdpi-v4/ic_person_black_24dp.png
+SHA1-Digest: yeGCz3rWj/urwhudg8sCFSIl5CI=
+
+Name: assets/2RIDE.mp3
+SHA1-Digest: HRdxM+L6tl09hK58kXqYg3L7uJk=
+
+Name: assets/043.mp3
+SHA1-Digest: i7bULF1/Afosd1NjjtK/OFpQ0no=
+
+Name: res/drawable-anydpi-v21/ic_info_outline_black_24dp.xml
+SHA1-Digest: M+I1mat0aZXrdT+a9WW6BCBXKAU=
+
+Name: assets/THSUK.mp3
+SHA1-Digest: +fRdKaAVlvEO1mrbyI+CXfjtRTw=
+
+Name: res/drawable-mdpi-v4/ic_check_black_24dp.png
+SHA1-Digest: +3mQnU73v1eH/qnE0oX9UKiA7aI=
+
+Name: assets/external_comps/com.appybuilder.ListUtils/classes.jar
+SHA1-Digest: G+6eQqghlFdIYnvXZ+wgyA368OU=
+
+Name: assets/PARTY.mp3
+SHA1-Digest: d0y9g7Aslh1TmHy9OF8ZaSGEvec=
+
+Name: res/drawable-ldpi-v4/ic_android_black_24dp.png
+SHA1-Digest: HnqJkhRVyOczw+It9BEygZM6PN8=
+
+Name: res/anim/side_in_left.xml
+SHA1-Digest: 7mhvvoMug+6QLmMk2GYlgx0jGP0=
+
+Name: assets/BITCHN.mp3
+SHA1-Digest: LJHNRqiCRh/Ffvvom1f36VmYPIs=
+
+Name: res/anim/side_in.xml
+SHA1-Digest: 742OELu0M36XpNHQsFgokfbF0TI=
+
+Name: res/layout/alertdialog2.xml
+SHA1-Digest: 2t2tNPuW8/qLT1w5dhtUiRX9nFo=
+
+Name: res/drawable-xhdpi-v4/ic_check_black_24dp.png
+SHA1-Digest: BL2AFv1gB4pdJmOPDTRPbyCq3hk=
+
+Name: assets/014.mp3
+SHA1-Digest: p8bU+WfjV94bqRZgXhn/4d/rnlU=
+
+Name: res/layout/lvimageview.xml
+SHA1-Digest: gVOotEq/2UmQO/9bgIf2Z/pnXYg=
+
+Name: res/drawable-xhdpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: QW6dJYhJWHkkTPS+MC1ob49q1bQ=
+
+Name: assets/external_comps/com.appybuilder.ListUtils/files/AndroidRun
+ time.jar
+SHA1-Digest: W7bSadjWdHp7aPj1xiNL6TABG6Y=
+
+Name: res/layout-v17/one_button.xml
+SHA1-Digest: jY48ZdZJ9P7yvs6rXCSwLNTEEp0=
+
+Name: res/drawable-xhdpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: zARmApkRIRdbGVQARuRJodKImnE=
+
+Name: assets/EAT08.mp3
+SHA1-Digest: OMRuD6VU37MIuUTqEqpP3oiWoIM=
+
+Name: res/drawable/warning_shape.xml
+SHA1-Digest: D2LImAtrQkiU9IwyZJBAIalavJ8=
+
+Name: res/drawable-ldpi-v4/ic_person_black_24dp.png
+SHA1-Digest: 4ABsG71coPQ83xxnt5VVVgrl6xs=
+
+Name: classes2.dex
+SHA1-Digest: GsUwZPSs/jVK4oLKAr2b79s0+lY=
+
+Name: res/drawable-hdpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: Q/uB2MxuCbHolqOfl0e9rKDx9wk=
+
+Name: res/drawable-xxhdpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: RqYzSS3CZos2ufcvsasPW8opbqY=
+
+Name: assets/HAIL.mp3
+SHA1-Digest: CSqa9c+nWKZ15JTcEt7qRRQEaas=
+
+Name: assets/COMEONIN.mp3
+SHA1-Digest: 9R1CSBOA1KedXZn3Ya4dcKURJi0=
+
+Name: assets/babesfilenames.csv
+SHA1-Digest: 8tzmO49Cft8aYDDHjLJFffdfvec=
+
+Name: assets/babe.png
+SHA1-Digest: tgZdMnEAsa8OWlipvzJozJhGvPY=
+
+Name: assets/external_comps/com.puravidaapps.TaifunSettings/components
+ .json
+SHA1-Digest: 77KMO16e4OrF+8e0SdZU1P7y1xo=
+
+Name: assets/PISSE.mp3
+SHA1-Digest: eSVWg5gNc2V7QKeFcVzQTQ/4JEQ=
+
+Name: assets/external_comps/com.appybuilder.ListUtils/extension.proper
+ ties
+SHA1-Digest: BQLxS2nB7fObIeLVgnYcdZS6DnQ=
+
+Name: res/anim/material_slide_ltr_exit.xml
+SHA1-Digest: x58UnReRnOMYcc7g0HvsBOUlM3E=
+
+Name: res/layout-v17/alertdialog2.xml
+SHA1-Digest: p++W5eP5+7WyNLS3rEq8+kczedM=
+
+Name: assets/dukesquotes.csv
+SHA1-Digest: hs47ciigtcA4Bh/CnckzgWuJkso=
+
+Name: assets/112.mp3
+SHA1-Digest: cWFUoLcGiqLP+KiUGHiAD6454xg=
+
+Name: assets/087.mp3
+SHA1-Digest: /zyj1Xbxidmafhm6MKGP97pHNjs=
+
+Name: assets/RIDES.mp3
+SHA1-Digest: JkhDfp0C2QnF3TxJLqTP9kkEQME=
+
+Name: assets/108.mp3
+SHA1-Digest: cZk1u+8BEgZmmhYNe5Qu/h6QE/U=
+
+Name: assets/LETGOD.mp3
+SHA1-Digest: OGHxMuNakFTnrP/qT2UnXu7BIy4=
+
+Name: res/drawable-ldpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: XHUTqwTz10RcnwyXOP6AcxTexA0=
+
+Name: assets/NOBODY.mp3
+SHA1-Digest: rlPvSoMDkD1ZAn8rIXtT2c41kQw=
+
+Name: assets/montersfilenames.csv
+SHA1-Digest: eeUGmpW3WLmzobvl2h4GYz9bxL0=
+
+Name: assets/018.mp3
+SHA1-Digest: MFtJr76k4MmJcAm4FZJU4Udi6co=
+
+Name: assets/monstersquotes.csv
+SHA1-Digest: IKWWyQrjhHaPoH6GLJU8wyrwj2E=
+
+Name: assets/WHRSIT.mp3
+SHA1-Digest: Kfr8Z0fsqJbtmPfa1We4eH3MRSs=
+
+Name: assets/babe2.png
+SHA1-Digest: KqnFRf6PnSRnpCN4YGvZTWdEX8M=
+
+Name: res/anim/side_out.xml
+SHA1-Digest: TxYO5RDd8bd+/7fPheRmAC9VivE=
+
+Name: res/drawable-ldpi-v4/ic_check_black_24dp.png
+SHA1-Digest: 1/2oNfz6LR9VVK9NbdM3A8MXmhQ=
+
+Name: assets/023.mp3
+SHA1-Digest: ZcOp86KltKywcZ4ZGmnmgCLwI2g=
+
+Name: res/drawable/confusing_shape.xml
+SHA1-Digest: OFM3aekdkDnuKxR/d5s58BEtgIU=
+
+Name: assets/Duke-Nukem-3D-Fond-d-ecran_1920x1080.jpg
+SHA1-Digest: GVsKvGK09+j5kvpoVxGTlz/6sgM=
+
+Name: assets/external_comps/com.puravidaapps.TaifunSettings/files/Andr
+ oidRuntime.jar
+SHA1-Digest: JasOIr1jLqf3xikF9yHudEt2YZU=
+
+Name: assets/PAY.mp3
+SHA1-Digest: 66EI3kJ3j+0dtNoFmP5HAYNQP6s=
+
+Name: assets/ic_menu_black_24px.svg
+SHA1-Digest: mIwlEJdT/anKZs0TgPYIooNWXvA=
+
+Name: assets/066.mp3
+SHA1-Digest: dLKMYZcqYKNZEglhQH4mL1jAYK0=
+
+Name: assets/AHMUCH.mp3
+SHA1-Digest: /lqCfS45Vg9puGSi4fFT1hitqWw=
+
+Name: assets/FACE.mp3
+SHA1-Digest: TWyfjk1cIwmalt9NzTnxZkFEOdw=
+
+Name: assets/GODPATH.mp3
+SHA1-Digest: HcgwpW3s2UTdEUBMGE7aPzGLNoA=
+
+Name: assets/011.mp3
+SHA1-Digest: 9PZO4JpWeghQ1iJpU1MldkfZfd0=
+
+Name: assets/Duke-Nukem-3D-Fond-d-ecranP2.jpg
+SHA1-Digest: 06/TWZtoMxEdrvUcnHPoIMaW3Ro=
+
+Name: res/drawable-xxhdpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: TRAknx4i3rguP9QfNLBCSsYLsv8=
+
+Name: assets/079.mp3
+SHA1-Digest: L8VsDhAklZQNaBZ7s/FYdI/PecQ=
+
+Name: res/drawable-xxxhdpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: JWDZEK9vcz55az98BMNMyTCW7qw=
+
+Name: assets/COMBK.mp3
+SHA1-Digest: 5nGCYTcuLH6JzsZqqQ/mSKKziPE=
+
+Name: res/drawable-ldpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: XGXbQy+sOtwqNvXhEkv/466YaC0=
+
+Name: assets/READY2A.mp3
+SHA1-Digest: jByxqTVdnYw5N/oCw/+fd0WQZe0=
+
+Name: assets/WAITIN.mp3
+SHA1-Digest: WQMSLn/r09cu4s/q3EPXrRQdjCI=
+
+Name: assets/JONES.mp3
+SHA1-Digest: 3v8uRxnBl4YO2jkPR407MmYSVso=
+
+Name: assets/WANSOM.mp3
+SHA1-Digest: vkcpqD4vt5IGgKN8FNWICLTvhb0=
+
+Name: assets/LANIDUK.mp3
+SHA1-Digest: Q6AHfq0gLc91E/XFu2KQYBlcPJc=
+
+Name: assets/ic_menu_black_24dp.png
+SHA1-Digest: kUfclcotK4lF1E9ZMAj9hn0OZmY=
+
+Name: assets/BOOKEM.mp3
+SHA1-Digest: IbIVIAPj84Wt/2gLBOUtzLQu6m8=
+
+Name: res/drawable-xxxhdpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: N+3xM0ww++t81Jtcj+xDRu85Hx8=
+
+Name: assets/external_comps/com.puravidaapps.TaifunFile/components.jso
+ n
+SHA1-Digest: bZXZZgNIrwZ1hl6D68oail5QEo0=
+
+Name: assets/INHELL.mp3
+SHA1-Digest: +x5jLKjhbhvpXQdvJXoKq+WUxPY=
+
+Name: res/drawable-xxhdpi-v4/ic_android_black_24dp.png
+SHA1-Digest: xiOHFXNOIk0Q5HFk4bUKQpoU/ds=
+
+Name: assets/external_comps/com.puravidaapps.TaifunFile/extension.prop
+ erties
+SHA1-Digest: jAnrvm4yGH8pSk7nGl9QprnGda4=
+
+Name: assets/002.mp3
+SHA1-Digest: sDo/BKw5n1BTA2EHcGjUVbyZ6s0=
+
+Name: res/anim/slide_exit.xml
+SHA1-Digest: 7v5VWlm+zKI0JIumKr+0BikYn0M=
+
+Name: assets/081.mp3
+SHA1-Digest: mcuGcQ+8+NC0aKtYtMmWbsa1aR0=
+
+Name: res/drawable-anydpi-v21/ic_star_border_black_24dp.xml
+SHA1-Digest: Cd920PSbrmn6jMbuOPygxY4ctmw=
+
+Name: res/drawable-hdpi-v4/ic_android_black_24dp.png
+SHA1-Digest: Qi7/N5RzuChwh5Agy+EcSgnC/Bs=
+
+Name: res/drawable-anydpi-v21/ic_pan_tool_black_24dp.xml
+SHA1-Digest: T+ZCvSGcXdXdtAUvHv00cP6lOpk=
+
+Name: assets/SHELPD.mp3
+SHA1-Digest: gfll8srjg83m9MymnbqS5b7I4Pg=
+
+Name: res/drawable/curved_shape.xml
+SHA1-Digest: SiwpdffTdour2aMYybRZvUU8RYM=
+
+Name: res/drawable-xxhdpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: XdefxLVYwRq4kOE3bFEHtb7Pp/c=
+
+Name: assets/HOLYCW.mp3
+SHA1-Digest: 5CcEPp6vg3v1I7+jrFSnn66qOpM=
+
+Name: assets/057.mp3
+SHA1-Digest: 2n3LnTgO94GIIuL9cLS21JKnQhU=
+
+Name: res/drawable-xxxhdpi-v4/ic_check_black_24dp.png
+SHA1-Digest: +mAaggDz2wWmdgWFJB2LphxGo04=
+
+Name: res/anim/fadeout.xml
+SHA1-Digest: GlQssZxfKcDnxqWyCGco5l8uYBo=
+
+Name: assets/external_comps/com.puravidaapps.TaifunSettings/extension.
+ properties
+SHA1-Digest: PcDJvFmj/xA/83ir481Yx/h2t8Q=
+
+Name: assets/external_comps/com.puravidaapps.TaifunFile/classes.jar
+SHA1-Digest: gTPRng1i7tgueMuc/LbtiY5dgoY=
+
+Name: res/drawable/androidicon.png
+SHA1-Digest: egnaa5PFB+YVRRPqoj0IcG1C+hQ=
+
+Name: res/drawable/error_shape.xml
+SHA1-Digest: uh1lxpzwcDQRz8IsRvOcCJI7ZBU=
+
+Name: assets/DUKNUK.mp3
+SHA1-Digest: EeYCJJFiNsngZtWG0tXxskNJCfo=
+
+Name: assets/ARCAM.mp3
+SHA1-Digest: pZyY/dBzcRZrxTieGtGKEcfdu20=
+
+Name: res/anim/hyperspace_jump.xml
+SHA1-Digest: c0ucncf91tRAzNuQhvL+xhmQRrk=
+
+Name: assets/DKMD.mp3
+SHA1-Digest: t283DUsOJ+Wc6lsjjIkN4jkFYas=
+
+Name: assets/DIEHUM.mp3
+SHA1-Digest: hool4+BTT+NzbcO4mjFlSYlJ8uU=
+
+Name: res/drawable-anydpi-v21/ic_refresh_black_24dp.xml
+SHA1-Digest: KJY2ZImWygYGejLjii6zDyW82KU=
+
+Name: assets/INDPNC.mp3
+SHA1-Digest: vn1XakBolt8KIMLZ3apJiGjLVTY=
+
+Name: res/drawable-mdpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: 9sRIcdG1zKY2j4QlF5m6lthgPrM=
+
+Name: assets/ONLYON.mp3
+SHA1-Digest: rO2BsWT5oY/fJvy2q2D+cXNO6Gc=
+
+Name: assets/RIP.mp3
+SHA1-Digest: oN7F1iB+szRv/CFztj4HqzSvKks=
+
+Name: assets/DANCE.mp3
+SHA1-Digest: rgiz+EAicvtSSDi9/u4S1UDIeUA=
+
+Name: res/drawable-mdpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: wRsqUgJSbuJ8ccyR+/jdg1d2hwo=
+
+Name: assets/HOLYSH.mp3
+SHA1-Digest: qxp4yMNfyPWqcBJRbztUPJtmwh0=
+
+Name: assets/GETCRAP.mp3
+SHA1-Digest: wm3ieMCz/PtstrRQwOYvyGHwnC8=
+
+Name: res/drawable-xxhdpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: I4BvvpqcHm+bw1ivkiO9mmW8dpk=
+
+Name: assets/external_comps/com.appybuilder.ListUtils/files/component_
+ build_infos.json
+SHA1-Digest: 3fNLah1vbeqKLTQ1F6I/qPuxK40=
+
+Name: assets/filenames.csv
+SHA1-Digest: FOY3A1S7b8vPx2vkwHpPR4YWVQs=
+
+Name: assets/BOOSUB.mp3
+SHA1-Digest: dntMjHsLQT/CAUt3TcrMG15+iMQ=
+
+Name: res/anim/zoom_exit_reverse.xml
+SHA1-Digest: NZ1Z09+4tSOCflHF8M0k1xoQhDw=
+
+Name: assets/095.mp3
+SHA1-Digest: o35wIjbJU/pGQI053v/k3lSJAxA=
+
+Name: res/drawable-mdpi-v4/ic_android_black_24dp.png
+SHA1-Digest: eH3fmViqF8Fcp0RwuRLNEBHENk4=
+
+Name: res/anim/slide_in.xml
+SHA1-Digest: hZDhk+BkE6FjiwypZqpZXxA0dO4=
+
+Name: assets/SHAKE.mp3
+SHA1-Digest: ViyQVxPKsUDWwBy24JhcW5I7NW0=
+
+Name: res/drawable-hdpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: iCPKeVFbBSpNvXwGNHh9ifpTuRI=
+
+Name: assets/NAME.mp3
+SHA1-Digest: zaRo5hjUjOG8zVJK9VxaxqgirrQ=
+
+Name: assets/DUKEFALL.mp3
+SHA1-Digest: 8cwHhU3oguOq4pLq6m0Nk6Z+3+0=
+
+Name: res/drawable-ldpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: wrRGwdP0pwWBZjmTb8ryt2U9FLA=
+
+Name: res/drawable-ldpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: qivwLkV+5zryhtso3R2/ZawjQoc=
+
+Name: assets/LETSRK.mp3
+SHA1-Digest: FKluOmkImsz8cmEGL56fy8tQn0o=
+
+Name: assets/RIPEM.mp3
+SHA1-Digest: mZuKkC60poVhpy8RLwlrJFTPzEs=
+
+Name: assets/GMEOVR.mp3
+SHA1-Digest: suLR2THosSdtBMdc/HDe5jHJfio=
+
+Name: assets/quotes.csv
+SHA1-Digest: aZw5Usyfl417kwOaQ+/YEC0+rB0=
+
+Name: res/drawable/success_shape.xml
+SHA1-Digest: jVSlcjNWdmRGLNtacYkoTUyyXSc=
+
+Name: assets/dukes.jpg
+SHA1-Digest: MNL/QTAYK3+fCd3l0Ml4QqTh8bc=
+
+Name: assets/POSTAL.mp3
+SHA1-Digest: HRYwonxXEo4mKbLcfcYKCmBBouk=
+
+Name: res/drawable-anydpi-v21/ic_android_black_24dp.xml
+SHA1-Digest: PkfetJLSrGJ0LoU78pm4V86vXN8=
+
+Name: assets/088.mp3
+SHA1-Digest: rum7bqOX6GXprvNG9mk5i6JqMPI=
+
+Name: assets/CON03.mp3
+SHA1-Digest: NRVnyppN6PkMTyICQnFHKNJlxp4=
+
+Name: assets/107.mp3
+SHA1-Digest: PLhWUdfT6ix4UNBWIRWVLV7yfsE=
+
+Name: assets/015.mp3
+SHA1-Digest: UeB1U1MTcQnb/zOukjmI7UlF5ms=
+
+Name: res/anim/pop_out.xml
+SHA1-Digest: o74P5HpPaZRDV6eiMAN3PVZ/VT8=
+
+Name: res/drawable-anydpi-v21/ic_person_black_24dp.xml
+SHA1-Digest: J7qnKAxZsyBpwf7TKLI7f9LAvCA=
+
+Name: assets/111.mp3
+SHA1-Digest: JHHnZ7LQoOfPxi02Yq+WeHMMTeQ=
+
+Name: assets/babesquotes.csv
+SHA1-Digest: QtofpX4qokNIg54OMXSGNGaxe8E=
+
+Name: assets/ABORT.mp3
+SHA1-Digest: lF4a4q6lF9DPyC+G6coTmr/ZWzo=
+
+Name: res/drawable-xxhdpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: LM+nibTf0+t+9iZ516CVQu43nLo=
+
+Name: res/drawable-xxxhdpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: fqMOgf2CJLLX+rK9PJ+GDzgRPSI=
+
+Name: assets/allfilenames.csv
+SHA1-Digest: d/4KX1AadMJTyofrkJRjqV3wwo8=
+
+Name: assets/BORN.mp3
+SHA1-Digest: RFpBjjoQJjuY+17YTe3+PZNWijY=
+
+Name: assets/WHISTLE.mp3
+SHA1-Digest: X3443IPAAgY7nEjMLKURsy2/ik4=
+
+Name: assets/external_comps/com.appybuilder.ListUtils/components.json
+SHA1-Digest: 98rPveMgsL0A2+5rCf7hjzIjHKs=
+
+Name: res/drawable-mdpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: b2RZYj/b7A0URbcZ9WTj9G5zh14=
+
+Name: res/drawable-xhdpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: LyHnTuNSb2E6YRkOM8LTyW5lJRc=
+
+Name: assets/RNR.mp3
+SHA1-Digest: IUmc2YbcCubgVDRba4SEnIbq/nY=
+
+Name: res/drawable-mdpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: PpJeYSrBI+BjzRYWROHTgQzoNDw=
+
+Name: res/drawable-nodpi-v4/ya.png
+SHA1-Digest: U3dNcRtWKq4tcInXRe8fo23FX/s=
+
+Name: assets/external_comps/com.puravidaapps.TaifunSettings/files/comp
+ onent_build_infos.json
+SHA1-Digest: i2vLEY/5WDQ0VipxnMo+9RH+rPA=
+
+Name: assets/KTITX.mp3
+SHA1-Digest: Eo0qF1D/RUJMA4dc+m1ztZ0CDU8=
+
+Name: assets/allquotes.csv
+SHA1-Digest: J536Ks2DZ3liVgkrlw+HEr5LeFg=
+
+Name: assets/MYSELF.mp3
+SHA1-Digest: hy2g+7KRfjWJCEmeauTrGAZqd7E=
+
+Name: assets/sndfxfilenames.csv
+SHA1-Digest: TmwzXIJG0Fyd8YXrQhPqHGWyp3c=
+
+Name: res/anim/slide_enter_reverse.xml
+SHA1-Digest: wXbwI6pbzyGIfpYxPm35PXfXF5Q=
+
+Name: res/drawable/default_shape.xml
+SHA1-Digest: jeVKeRgEPITCEPv4vGSF4JdF6BM=
+
+Name: resources.arsc
+SHA1-Digest: 6f9/vJtBwMaohet6/Zy+dveMbQ8=
+
+Name: assets/assaultcommander.gif
+SHA1-Digest: ab3d0zUb8lbl3LWjxQEAsd7aNh8=
+
+Name: assets/GROOVY.mp3
+SHA1-Digest: FdXvVxf+3s71shXU0V9eio69MdQ=
+
+Name: AndroidManifest.xml
+SHA1-Digest: 18ZAIduKFzB9/qLwallD2xWbPU4=
+
+Name: assets/071.mp3
+SHA1-Digest: ak4cEhDMpob4Whkm8wRhvIlO6qo=
+
+Name: assets/BLOWIT.mp3
+SHA1-Digest: 20hftcaLKUYdEd9zubPZ5tkr8fw=
+
+Name: assets/DAGONY01.mp3
+SHA1-Digest: djYVmx4yWhwTmtNQcDLc3GiaHp0=
+
+Name: assets/101.mp3
+SHA1-Digest: Zjov4pY74yv6YD/SHA0J2iOmiSo=
+
+Name: res/drawable-xhdpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: nQ3jXkEaZ6jFKTBOxvPo89ROa8g=
+
+Name: assets/090.mp3
+SHA1-Digest: 5zLcFfSR+DG/OH3XN9/tHxdBPwY=
+
+Name: res/anim/material_custom.xml
+SHA1-Digest: nJZbrNnQTG63MMdAjRfZnvbFKPU=
+
+Name: res/drawable-hdpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: o/sfDooJpWKqSwR3Ok61G6rNcWQ=
+
+Name: res/anim/side_out_left.xml
+SHA1-Digest: /y6ofbG9VP8Tn09edX2/IAucZWI=
+
+Name: assets/dukeIcon.png
+SHA1-Digest: xnR6Oxjuc/YXKekqcagK6Zd3u6c=
+
+Name: assets/096.mp3
+SHA1-Digest: qXAUOUI7SR7XhU7I4nTAn4OdLAw=
+
+Name: res/layout/styledtoast_layout.xml
+SHA1-Digest: ZppugFiLZkHlQos+Eh5r9/ZDnVo=
+
+Name: res/anim/zoom_enter_reverse.xml
+SHA1-Digest: MDR1g4BXOqBPsUVwdZV16GMLVXk=
+
+Name: res/anim/zoom_exit.xml
+SHA1-Digest: S8d8PwU7EgJwbI/vPICgDQ8Qj24=
+
+Name: classes.dex
+SHA1-Digest: 9q0TItZ3GwsZDBp+PpfB/IDuRs0=
+
+Name: res/layout/mywebview.xml
+SHA1-Digest: QE5d9wgrn/ZguYc0kyyGwNYcC+Q=
+
+Name: res/anim/slide_exit_reverse.xml
+SHA1-Digest: WCKbTlg3B/L4e5oypQmjnKUscxs=
+
+Name: res/anim/slide_v_enter.xml
+SHA1-Digest: cBg/86/qJ87VsihqgI50FL39nSk=
+
+Name: assets/004.mp3
+SHA1-Digest: 0RScWCm5cXPm8n8nB1KSA58DQ4o=
+
+Name: assets/072.mp3
+SHA1-Digest: 37sGfqPz/Sj25mc4R6yBIXlxKTY=
+
+Name: res/drawable-xxhdpi-v4/ic_person_black_24dp.png
+SHA1-Digest: d1usM1KeYCYwWOMlGaabABiB5DA=
+
+Name: res/drawable-xxxhdpi-v4/ic_person_black_24dp.png
+SHA1-Digest: 2/Zyozl01I3rPgSUS1ULB/2hguU=
+
+Name: res/drawable-xxxhdpi-v4/ic_android_black_24dp.png
+SHA1-Digest: T8nkbzUAaAUEk12seQ99lDxTcTg=
+
+Name: res/drawable-xxhdpi-v4/ic_check_black_24dp.png
+SHA1-Digest: QZaqxhWewv8VQk9ACu7ghdJn5R8=
+
+Name: res/layout/simple_spinner_item_2.xml
+SHA1-Digest: iu2tLZUtOuVl6uuCalLjPjNheNs=
+
+Name: assets/MaterialIcons-Regular.ttf
+SHA1-Digest: mr4BqBknH2teU8asa0G6iK1gxC0=
+
+Name: res/drawable-xxxhdpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: UISOopFGHTkeVFvioLfs4rpABI0=
+
+Name: res/anim/slide_v_enter_reverse.xml
+SHA1-Digest: 9j0qoTwbQ/wYBAWpKHx2MiQuI3w=
+
+Name: res/drawable-xxhdpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: IOga474CxL6j3FxRbpG//e0qqP4=
+
+Name: res/drawable/shape3.xml
+SHA1-Digest: yqL7ar4PjeVyVAbT9tzlkUhWYsI=
+
+Name: assets/Roboto-Medium.ttf
+SHA1-Digest: MDlyH0dMkBkBv93G6zkuSfHUO14=
+
+Name: res/anim/slide_enter.xml
+SHA1-Digest: ta7cuxRPQe+f2ylrtAJ/txj/Nr0=
+
+Name: assets/PIECE.mp3
+SHA1-Digest: Os7h60g4j8/09Qzv0DvuOCj0l/M=
+
+Name: assets/CHEW.mp3
+SHA1-Digest: w3mYDfvwIQ7RGjnPZW1RFfqBtrE=
+
+Name: assets/external_comps/com.puravidaapps.TaifunSettings/classes.ja
+ r
+SHA1-Digest: E+qAy8rK7JAF+3uHhn+L7q5iFQ4=
+
+Name: assets/053.mp3
+SHA1-Digest: oKaRYo0G3cZW8CK7ZwCcm3tAZL8=
+
+Name: assets/GUYSUK.mp3
+SHA1-Digest: eoWujfU1hsHXtY572lbxp4o1bfU=
+
+Name: assets/pigcop.png
+SHA1-Digest: 52s/boBY+0DJZbDt5OLH2XF+wVk=
+
+Name: res/drawable/info_shape.xml
+SHA1-Digest: eedExN6zl85l6kjZyBlbQrlPvdw=
+
+Name: res/anim/zoom_enter.xml
+SHA1-Digest: 56Ts+OXIkG/Xl26FId4MhAW3UlY=
+
+Name: res/anim/fadein.xml
+SHA1-Digest: uMe6j1bg4YK5Z9vG6Es/habc8YY=
+
+Name: res/drawable-mdpi-v4/ic_person_black_24dp.png
+SHA1-Digest: 81I+I3b09p+axN2YY35FhVF0QQ4=
+
+Name: res/drawable-ldpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: kztViAgUiZVL/VAFLgTlmR40+d0=
+
+Name: assets/ROCKIN.mp3
+SHA1-Digest: d5Rg5u31XpyCVs8UiUDMbbK8rBs=
+
+Name: assets/077.mp3
+SHA1-Digest: wHs8ZVuD+Qb4rXZDunr6sbHnbyM=
+
+Name: assets/DAMNANO.mp3
+SHA1-Digest: oQowIkWrnOILh70RdwOLB0fa6wU=
+
+Name: res/layout/alertdialog3.xml
+SHA1-Digest: jGJgm26DQrTvqzD4AMtO9hAwazs=
+
+Name: res/drawable-hdpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: dbg7w0YaMeHC9AxYohSDk8FnyCY=
+
+Name: res/drawable-xhdpi-v4/ic_android_black_24dp.png
+SHA1-Digest: EY0Fb2K6eIqCJ+OuGqJhl5zaRz0=
+
+Name: res/layout/one_button.xml
+SHA1-Digest: RiWkbbab7BmPmhWC8emqht2Yi4Y=
+
+Name: res/drawable-mdpi-v4/ic_info_outline_black_24dp.png
+SHA1-Digest: 9ni44AJs1rNPHI6Own38aeBf49A=
+
+Name: assets/MEAT.mp3
+SHA1-Digest: 9IfB2rPfMPY50d8mu2r4jQrKiH4=
+
+Name: assets/external_comps/com.puravidaapps.TaifunFile/files/componen
+ t_build_infos.json
+SHA1-Digest: pyv5Zrp/Qzv4Mu9M2vCwc1eXj7w=
+
+Name: res/drawable-anydpi-v21/ic_error_outline_black_24dp.xml
+SHA1-Digest: rVTv50Gp2zt44kr24pl/yVcx+f4=
+
+Name: assets/037.mp3
+SHA1-Digest: OcN7K1Ee8H06GvnugIr9Y3J9mo4=
+
+Name: res/drawable/android.png
+SHA1-Digest: JEtdCPc39oH3v5Pkydbq+fnBWzM=
+
+Name: assets/005.mp3
+SHA1-Digest: o0lrLengADawzQ77VblE2/4vpDo=
+
+Name: assets/034.mp3
+SHA1-Digest: 3E8C2K6ICCuLQ0E8d7auaRmHfbo=
+
+Name: res/drawable-hdpi-v4/ic_clear_black_24dp.png
+SHA1-Digest: wjfDrAy0IiQhoqmw6/iRwwq6czQ=
+
+Name: assets/036.mp3
+SHA1-Digest: 903e0F1Y2s+rqQhCM1joWqK/e4A=
+
+Name: assets/055.mp3
+SHA1-Digest: X7jV1aFiI5Fc8bZhZ9YF59tkPD0=
+
+Name: assets/QUAKE.mp3
+SHA1-Digest: 3ftuYN5SphGn6ryggmMPYpkLx8Y=
+
+Name: res/drawable-xhdpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: GqAhUoMN31YoP3SusyqRuvFy6C4=
+
+Name: assets/videoplayback.mp4
+SHA1-Digest: HaJ8Lvk+lHt2NkpZ86ESEkMpMAA=
+
+Name: assets/dukesfilenames.csv
+SHA1-Digest: GjjY3R6Vr/yunPyQwLxb4jYVQNs=
+
+Name: res/drawable-anydpi-v21/ic_clear_black_24dp.xml
+SHA1-Digest: 1I0NKpNVzi6wg8NbANKUxRkXh04=
+
+Name: assets/FORCE.mp3
+SHA1-Digest: Y+aZ3Vy4oY40mQN+FHJ+41F7dKc=
+
+Name: assets/019.mp3
+SHA1-Digest: lL9CqI5jmGMq97cHAPGDUDx39+o=
+
+Name: assets/IMGOOD.mp3
+SHA1-Digest: HksgTRQlwR/xmS55vDypVbHiWhw=
+
+Name: assets/TERMIN.mp3
+SHA1-Digest: AuxRf245RJZVWTk3AFkW/SVL1UQ=
+
+Name: assets/001.mp3
+SHA1-Digest: 85f3VRJHVm5h/d6p3MG705PBj40=
+
+Name: assets/093.mp3
+SHA1-Digest: sO/1Q0MinlHd1VoWxT8htWoWv58=
+
+Name: assets/CRY.mp3
+SHA1-Digest: tldN++aWFaoDNIvxU1Rl4cFTL1s=
+
+Name: res/anim/hold.xml
+SHA1-Digest: G0kbhOrlO4ARQW6bk9Mu84FgRKI=
+
+Name: assets/DAMN.mp3
+SHA1-Digest: T2QlEBGz5fdSwicuPHG7XPcHkY0=
+
+Name: res/layout/basic_map.xml
+SHA1-Digest: H2129Q21OfC0gYDp7oOhNWVdqiE=
+
+Name: res/anim/slide_v_exit_reverse.xml
+SHA1-Digest: LK8nToECpN24UX1VnRnYx8S1mbs=
+
+Name: assets/016.mp3
+SHA1-Digest: XqNh6AnUlUAnHCxQ3r1a15Tt0cM=
+
+Name: res/drawable-anydpi-v21/ic_check_black_24dp.xml
+SHA1-Digest: QucJ+v0x6WvwkwI/XkqXo0Sf8hg=
+
+Name: assets/089.mp3
+SHA1-Digest: LvG4446W3n3OcXBu0v1yA66MaMI=
+
+Name: assets/GETSOM.mp3
+SHA1-Digest: Yv2wHuoqitGCEyPhTRPkcHOuRok=
+
+Name: res/drawable-hdpi-v4/ic_pan_tool_black_24dp.png
+SHA1-Digest: 0woB/cwFXxjOvYycRwGUob2oXF0=
+
+Name: assets/COMEON.mp3
+SHA1-Digest: sqm1yH+z5Fhx8hTpUtyeoxqM6L8=
+
+Name: res/drawable-xxxhdpi-v4/ic_refresh_black_24dp.png
+SHA1-Digest: HpxeWse+zSwUAaIEZbUV/QGTIzE=
+
+Name: assets/dkmd.bmp
+SHA1-Digest: /9IN2NAIR1yMzVb3MqWyGGfr7nc=
+
+Name: res/drawable-mdpi-v4/ic_error_outline_black_24dp.png
+SHA1-Digest: n90sEZRiXKH8oRMiaJS5fnphwa8=
+
+Name: res/anim/slide_v_exit.xml
+SHA1-Digest: ITyKCN0NXHxBMT1mKT+PT6RM4+I=
+
+Name: res/drawable-nodpi-v4/rounded_drawable.xml
+SHA1-Digest: D37edDrZF0OH5zRr87nB8eG58lw=
+
+Name: res/drawable-xxxhdpi-v4/ic_star_border_black_24dp.png
+SHA1-Digest: DG8Sbx13VLivL4zk/nONwdPwykU=
+
+Name: res/layout-v17/alertdialog.xml
+SHA1-Digest: 5qmPD0FPJw7E1lzMYDZgB/HmVz0=
+
+Name: assets/sndfxquotes.csv
+SHA1-Digest: magIk/88KVPvlmXv0iKhSSRHMoc=
+

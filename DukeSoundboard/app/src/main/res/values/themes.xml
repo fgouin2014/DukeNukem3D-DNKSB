@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Use Material3 theme parent to avoid resource conflicts -->
+    <style name="Theme.DukeSoundboard" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Optional: Primary colors can be defined here if needed for system bars -->
+        <item name="android:statusBarColor">#1A1A1A</item>
+        <item name="android:navigationBarColor">#1A1A1A</item>
+    </style>
+</resources>
