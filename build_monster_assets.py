@@ -75,6 +75,16 @@ ANIMATIONS = {
     "lizman_br": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
     "lizman_back": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
 
+    "boss1_front": {"base_tile": 2630, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 0},
+    "boss1_fr": {"base_tile": 2630, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 1},
+    "boss1_br": {"base_tile": 2630, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
+    "boss1_back": {"base_tile": 2630, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
+
+    "newbeast_front": {"base_tile": 4610, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 0},
+    "newbeast_fr": {"base_tile": 4610, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 1},
+    "newbeast_br": {"base_tile": 4610, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
+    "newbeast_back": {"base_tile": 4610, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
+
     # DEATH ANIMATIONS (Angle 1 only)
     "pig_cop_die": {"base_tile": 2000, "offset": 40, "frames": 5, "angles": 1, "duration": 800},
     "liztroop_die": {"base_tile": 1680, "offset": 50, "frames": 5, "angles": 1, "duration": 800},
