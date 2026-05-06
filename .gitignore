@@ -15,6 +15,7 @@ vacation_extracted/
 SPRITE_ENEMY/
 SPRITE_DUKE/
 DUKE_TILES/
+ALL_SPRITES_COLLECTION/
 
 # IDE
 .idea/
