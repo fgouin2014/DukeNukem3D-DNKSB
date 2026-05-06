@@ -9,14 +9,27 @@ local.properties
 bin/
 gen/
 
+# Recovered/Extracted folders (Large files)
+src_recovered/
+vacation_extracted/
+SPRITE_ENEMY/
+SPRITE_DUKE/
+DUKE_TILES/
+
 # IDE
 .idea/
 *.iml
 .DS_Store
+captures/
 
 # Gradle
 .gradle/
 build/
+capture/
 
 # Kotlin
 *.kotlin_module
+
+# OS
+Thumbs.db
+desktop.ini
