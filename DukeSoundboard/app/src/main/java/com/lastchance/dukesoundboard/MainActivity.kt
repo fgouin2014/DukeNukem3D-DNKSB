@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.unit.IntOffset
@@ -502,7 +503,8 @@ fun SoundCard(sound: SoundQuote, isFavorite: Boolean = false, onToggleFavorite: 
 data class SequenceStep(
     val assetName: String,
     val durationMs: Long = 600,
-    val loopCount: Int = 1
+    val loopCount: Int = 1,
+    val isMirrored: Boolean = false
 )
 
 enum class SoundCategory(val label: String) {
@@ -927,6 +929,14 @@ fun SequenceStepItem(
             
             // Loop Count Control
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onUpdate(step.copy(isMirrored = !step.isMirrored)) }, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        Icons.Default.Refresh, 
+                        contentDescription = "Mirror", 
+                        tint = if (step.isMirrored) DukeYellow else Color.White.copy(alpha = 0.5f)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = { onUpdate(step.copy(loopCount = (step.loopCount - 1).coerceAtLeast(1))) }, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White)
                 }
@@ -1041,6 +1051,7 @@ fun SequenceSprite(
             assetBase = sequence[currentStepIndex].assetName,
             isPlaying = true,
             isLooping = true, // We handle the loops externally
+            isMirrored = sequence[currentStepIndex].isMirrored,
             modifier = modifier
         )
     } else {
@@ -1118,6 +1129,7 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
     var frameHeight by remember { mutableStateOf("0") }
     var isLoaded by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    var isMirroredPreview by remember { mutableStateOf(false) }
 
     // Load initial data
     LaunchedEffect(assetBase) {
@@ -1183,8 +1195,21 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
                                 isPlaying = true,
                                 frameCountOverride = frameCount.toIntOrNull(),
                                 durationOverride = duration.toIntOrNull(),
+                                isMirrored = isMirroredPreview,
                                 modifier = Modifier.fillMaxSize()
                             )
+                            
+                            // Mirror Toggle Button Overlay
+                            IconButton(
+                                onClick = { isMirroredPreview = !isMirroredPreview },
+                                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Refresh, 
+                                    contentDescription = "Mirror Preview", 
+                                    tint = if (isMirroredPreview) DukeYellow else Color.White.copy(alpha = 0.5f)
+                                )
+                            }
                         }
                     }
 
@@ -1355,7 +1380,8 @@ fun AnimatedSprite(
     onAnimationEnd: () -> Unit = {},
     modifier: Modifier = Modifier,
     frameCountOverride: Int? = null,
-    durationOverride: Int? = null
+    durationOverride: Int? = null,
+    isMirrored: Boolean = false
 ) {
     val context = LocalContext.current
     var currentFrame by remember { mutableStateOf(0) }
@@ -1406,7 +1432,9 @@ fun AnimatedSprite(
         }
     }
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    Box(modifier = modifier.graphicsLayer { 
+        scaleX = if (isMirrored) -1f else 1f
+    }, contentAlignment = Alignment.Center) {
         spriteSheet?.let { sheet ->
             if (frameWidth > 0 && frameHeight > 0) {
                 androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1414,9 +1442,9 @@ fun AnimatedSprite(
                     val canvasHeight = size.height
                     
                     // Calculate scale to fit while preserving aspect ratio
-                    val scaleX = canvasWidth / frameWidth
-                    val scaleY = canvasHeight / frameHeight
-                    val scale = minOf(scaleX, scaleY)
+                    val scaleX_fit = canvasWidth / frameWidth
+                    val scaleY_fit = canvasHeight / frameHeight
+                    val scale = minOf(scaleX_fit, scaleY_fit)
                     
                     val dstWidth = frameWidth * scale
                     val dstHeight = frameHeight * scale

@@ -59,6 +59,22 @@ ANIMATIONS = {
     "newbeast_walk_side": {"base_tile": 4610, "offset": 10, "frames": 4, "angles": 5, "duration": 600, "angle_offset": 2},
     "newbeast_shoot_side": {"base_tile": 4610, "offset": 30, "frames": 3, "angles": 5, "duration": 450, "angle_offset": 2},
 
+    # INDIVIDUAL ANGLE POSES (For composing sequences)
+    "pig_cop_front": {"base_tile": 2000, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 0},
+    "pig_cop_fr": {"base_tile": 2000, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 1},
+    "pig_cop_br": {"base_tile": 2000, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
+    "pig_cop_back": {"base_tile": 2000, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
+
+    "liztroop_front": {"base_tile": 1680, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 0},
+    "liztroop_fr": {"base_tile": 1680, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 1},
+    "liztroop_br": {"base_tile": 1680, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
+    "liztroop_back": {"base_tile": 1680, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
+
+    "lizman_front": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 0},
+    "lizman_fr": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 1},
+    "lizman_br": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 3},
+    "lizman_back": {"base_tile": 2120, "offset": 0, "frames": 1, "angles": 5, "duration": 1000, "angle_offset": 4},
+
     # DEATH ANIMATIONS (Angle 1 only)
     "pig_cop_die": {"base_tile": 2000, "offset": 40, "frames": 5, "angles": 1, "duration": 800},
     "liztroop_die": {"base_tile": 1680, "offset": 50, "frames": 5, "angles": 1, "duration": 800},
@@ -73,7 +89,9 @@ def create_sprite_sheet(name, config):
     anim_type = config.get("type", "action")
     
     images = []
-    
+    num_frames = config.get("frames", 1)
+    num_angles = config.get("angles", 1)
+
     if anim_type == "action":
         num_frames = config["frames"]
         num_angles = config["angles"]
