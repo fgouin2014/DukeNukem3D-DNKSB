@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -50,6 +51,8 @@ import java.io.InputStreamReader
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
+
+enum class SequenceLoopMode { NONE, ALL, ONE }
 
 // --- Fuzzy Search Extension ---
 fun String.fuzzyMatch(query: String): Boolean {
@@ -831,11 +834,62 @@ fun LabGrid(searchQuery: String, onSoundClick: (Int) -> Unit, onSoundStop: () ->
 }
 
 @Composable
+fun MediaStopIcon(color: Color, size: androidx.compose.ui.unit.Dp = 18.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .background(color, RoundedCornerShape(2.dp))
+    )
+}
+
+@Composable
+fun MediaRepeatIcon(color: Color, isOne: Boolean = false, size: androidx.compose.ui.unit.Dp = 24.dp) {
+    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
+        // Draw a Rectangular Repeat Icon manually
+        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize().padding(2.dp)) {
+            val stroke = size.toPx() * 0.08f
+            val w = size.toPx() - 4.dp.toPx()
+            val h = size.toPx() - 4.dp.toPx()
+            
+            // Draw rectangle path
+            val rectH = h * 0.5f
+            val top = (h - rectH) / 2
+            val rectW = w * 0.8f
+            val left = (w - rectW) / 2
+            
+            // Top and Bottom lines
+            drawLine(color, androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Offset(left + rectW, top), strokeWidth = stroke)
+            drawLine(color, androidx.compose.ui.geometry.Offset(left, top + rectH), androidx.compose.ui.geometry.Offset(left + rectW, top + rectH), strokeWidth = stroke)
+            
+            // Sides
+            drawLine(color, androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Offset(left, top + rectH), strokeWidth = stroke)
+            drawLine(color, androidx.compose.ui.geometry.Offset(left + rectW, top), androidx.compose.ui.geometry.Offset(left + rectW, top + rectH), strokeWidth = stroke)
+            
+            // Arrow heads (Simplified)
+            // Top Right
+            drawLine(color, androidx.compose.ui.geometry.Offset(left + rectW - 4.dp.toPx(), top - 3.dp.toPx()), androidx.compose.ui.geometry.Offset(left + rectW, top), strokeWidth = stroke)
+            // Bottom Left
+            drawLine(color, androidx.compose.ui.geometry.Offset(left + 4.dp.toPx(), top + rectH + 3.dp.toPx()), androidx.compose.ui.geometry.Offset(left, top + rectH), strokeWidth = stroke)
+        }
+        if (isOne) {
+            Text(
+                "1", 
+                color = color, 
+                fontSize = (size.value * 0.35f).sp, 
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.padding(top = 1.dp)
+            )
+        }
+    }
+}
+
+@Composable
 fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
     var showAssetPicker by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var isPreviewPlaying by remember { mutableStateOf(false) }
+    var previewLoopMode by remember { mutableStateOf(SequenceLoopMode.NONE) }
 
     var showSaveDialog by remember { mutableStateOf(false) }
     var saveName by remember { mutableStateOf("") }
@@ -889,7 +943,29 @@ fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -
         AssetPickerDialog(
             onDismiss = { showAssetPicker = false },
             onAssetSelected = { asset ->
-                onUpdate(sequence + SequenceStep(asset))
+                try {
+                    val override = SettingsManager.getAssetMetadata(context, asset)
+                    val newStep = if (override != null) {
+                        SequenceStep(
+                            assetName = asset,
+                            durationMs = override.get("duration")?.asInt ?: 600,
+                            frameCount = override.get("frame_count")?.asInt ?: 4,
+                            startFrame = override.get("start_frame")?.asInt ?: 0,
+                            isReversed = override.get("is_reversed")?.asBoolean ?: false
+                        )
+                    } else {
+                        val jsonString = context.assets.open("animations/$asset.json").bufferedReader().use { it.readText() }
+                        val json = Gson().fromJson(jsonString, JsonObject::class.java)
+                        SequenceStep(
+                            assetName = asset,
+                            durationMs = json.get("duration")?.asInt ?: 600,
+                            frameCount = json.get("frame_count")?.asInt ?: 4
+                        )
+                    }
+                    onUpdate(sequence.toMutableList().apply { add(newStep) })
+                } catch (e: Exception) {
+                    onUpdate(sequence.toMutableList().apply { add(SequenceStep(asset)) })
+                }
                 showAssetPicker = false
             }
         )
@@ -916,21 +992,42 @@ fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -
                     SequenceSprite(
                         sequence = sequence,
                         isPlaying = isPreviewPlaying,
+                        loopMode = previewLoopMode,
                         onFinished = { isPreviewPlaying = false },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
                 
-                // Play/Pause Overlay
+                // Play/Stop Overlay
                 IconButton(
                     onClick = { isPreviewPlaying = !isPreviewPlaying },
                     modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
                 ) {
-                    Icon(
-                        if (isPreviewPlaying) Icons.Default.Close else Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        tint = DukeYellow
-                    )
+                    if (isPreviewPlaying) {
+                        MediaStopIcon(Color.Red, size = 22.dp)
+                    } else {
+                        Icon(
+                            Icons.Default.PlayArrow, 
+                            contentDescription = "Play",
+                            tint = DukeYellow, 
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
+
+                // Loop Mode Toggle (Strictly One <-> All)
+                IconButton(
+                    onClick = { 
+                        previewLoopMode = when(previewLoopMode) {
+                            SequenceLoopMode.NONE -> SequenceLoopMode.ONE
+                            SequenceLoopMode.ONE -> SequenceLoopMode.ALL
+                            SequenceLoopMode.ALL -> SequenceLoopMode.ONE // Skip NONE, return to ONE
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                ) {
+                    // Vivid color always, as requested
+                    MediaRepeatIcon(color = DukeYellow, isOne = previewLoopMode == SequenceLoopMode.ONE, size = 32.dp)
                 }
             }
         }
@@ -952,14 +1049,14 @@ fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -
 
             Button(
                 onClick = { showSaveDialog = true },
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Green.copy(alpha = 0.7f)),
+                colors = ButtonDefaults.buttonColors(containerColor = DukeYellow),
                 shape = RoundedCornerShape(8.dp),
                 enabled = sequence.isNotEmpty(),
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White)
+                Icon(Icons.Default.Check, contentDescription = null, tint = Color.Black)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("SAVE", color = Color.White)
+                Text("SAVE", color = Color.Black, fontWeight = FontWeight.Bold)
             }
 
             Button(
@@ -1044,73 +1141,65 @@ fun SequenceStepItem(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DukeGray.copy(alpha = 0.4f)),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, DukeGray.copy(alpha = 0.3f))
     ) {
-        Row(
-            modifier = Modifier.padding(8.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Reorder Controls (Left Side)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = onMoveToTop, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Top", tint = DukeYellow)
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Top Row: Title and Delete
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    // Reorder Handle Icon
+                    Icon(Icons.Default.List, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(step.assetName.uppercase(), color = DukeYellow, fontWeight = FontWeight.Black, fontSize = 12.sp)
                 }
-                IconButton(onClick = onMoveUp, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Up", tint = Color.White)
-                }
-                IconButton(onClick = onMoveDown, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Down", tint = Color.White)
-                }
-                IconButton(onClick = onMoveToBottom, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Bottom", tint = DukeYellow)
+                IconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
+                    Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(step.assetName.uppercase(), color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Loops: ${step.loopCount} | Dur: ${step.durationMs}ms", color = Color.Gray, fontSize = 9.sp)
-                    if (step.startFrame != 0 || step.isReversed) {
-                        Spacer(Modifier.width(4.dp))
-                        Text("| Slice: ${step.startFrame}..${step.startFrame + step.frameCount - 1}${if(step.isReversed) " (REV)" else ""}", color = DukeYellow.copy(alpha = 0.7f), fontSize = 9.sp)
+            // Middle Row: Core Controls (Order, Sound, Loops, Mirror, Rev)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Reorder controls grouped
+                Row {
+                    IconButton(onClick = onMoveUp, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Up", tint = Color.White)
                     }
-                    if (step.soundResName != null) {
-                        Spacer(Modifier.width(4.dp))
-                        Icon(Icons.Default.Notifications, contentDescription = null, tint = DukeYellow, modifier = Modifier.size(10.dp))
-                        Text(step.soundResName.split("_").last(), color = DukeYellow, fontSize = 9.sp)
+                    IconButton(onClick = onMoveDown, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Down", tint = Color.White)
                     }
                 }
-            }
-            
-            // Sound Picker
-            IconButton(onClick = onPickSound, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    Icons.Default.Notifications, 
-                    contentDescription = "Sound", 
-                    tint = if (step.soundResName != null) DukeYellow else Color.White.copy(alpha = 0.4f)
-                )
-            }
 
-            // Main Controls (Mirror, Loops, Reverse)
-            Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Mirror
-                    IconButton(onClick = { onUpdate(step.copy(isMirrored = !step.isMirrored)) }, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Mirror", tint = if (step.isMirrored) DukeYellow else Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
-                    }
-                    // Reverse
-                    IconButton(onClick = { onUpdate(step.copy(isReversed = !step.isReversed)) }, modifier = Modifier.size(28.dp)) {
-                        Icon(
-                            Icons.Default.PlayArrow, 
-                            contentDescription = "Reverse", 
-                            tint = if (step.isReversed) DukeYellow else Color.White.copy(alpha = 0.5f), 
-                            modifier = Modifier.size(18.dp).graphicsLayer { rotationY = if (step.isReversed) 180f else 0f }
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(4.dp))
-                    // Loops
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Sound Picker
+                IconButton(
+                    onClick = onPickSound, 
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(if (step.soundResName != null) DukeYellow.copy(alpha = 0.2f) else Color.Transparent, CircleShape)
+                ) {
+                    Icon(
+                        Icons.Default.Notifications, 
+                        contentDescription = "Sound", 
+                        tint = if (step.soundResName != null) DukeYellow else Color.White.copy(alpha = 0.4f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                // Loop Counter
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(4.dp))) {
                     IconButton(onClick = { onUpdate(step.copy(loopCount = (step.loopCount - 1).coerceAtLeast(1))) }, modifier = Modifier.size(24.dp)) {
                         Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White)
                     }
@@ -1119,35 +1208,56 @@ fun SequenceStepItem(
                         Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White)
                     }
                 }
-                
-                // Surgical Controls Row (Start, Count, Duration)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Start Frame
-                    SurgicalControl(label = "START", value = step.startFrame, onValueChange = { onUpdate(step.copy(startFrame = it.coerceAtLeast(0))) })
-                    // Frame Count
-                    SurgicalControl(label = "COUNT", value = step.frameCount, onValueChange = { onUpdate(step.copy(frameCount = it.coerceAtLeast(1))) })
-                    // Duration
-                    SurgicalControl(label = "DUR", value = step.durationMs, step = 50, onValueChange = { onUpdate(step.copy(durationMs = it.coerceAtLeast(50))) })
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Mirror & Reverse
+                IconButton(onClick = { onUpdate(step.copy(isMirrored = !step.isMirrored)) }, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Mirror", tint = if (step.isMirrored) DukeYellow else Color.White.copy(alpha = 0.3f), modifier = Modifier.size(18.dp))
+                }
+                IconButton(onClick = { onUpdate(step.copy(isReversed = !step.isReversed)) }, modifier = Modifier.size(28.dp)) {
+                    Icon(
+                        Icons.Default.PlayArrow, 
+                        contentDescription = "Reverse", 
+                        tint = if (step.isReversed) DukeYellow else Color.White.copy(alpha = 0.3f), 
+                        modifier = Modifier.size(18.dp).graphicsLayer { rotationY = if (step.isReversed) 180f else 0f }
+                    )
                 }
             }
 
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.Delete, contentDescription = null, tint = Color.Red.copy(alpha = 0.7f))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Bottom Row: Surgical Controls (Full width scrollable if needed)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SurgicalControl(label = "START", value = step.startFrame, modifier = Modifier.weight(1f), onValueChange = { onUpdate(step.copy(startFrame = it.coerceAtLeast(0))) })
+                SurgicalControl(label = "COUNT", value = step.frameCount, modifier = Modifier.weight(1f), onValueChange = { onUpdate(step.copy(frameCount = it.coerceAtLeast(1))) })
+                SurgicalControl(label = "DUR", value = step.durationMs, step = 50, modifier = Modifier.weight(1f), onValueChange = { onUpdate(step.copy(durationMs = it.coerceAtLeast(50))) })
             }
         }
     }
 }
 
 @Composable
-fun SurgicalControl(label: String, value: Int, step: Int = 1, onValueChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp)) {
-        Text(label, color = DukeYellow, fontSize = 7.sp, fontWeight = FontWeight.Bold)
-        IconButton(onClick = { onValueChange(value - step) }, modifier = Modifier.size(18.dp)) {
-            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-        }
-        Text("$value", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-        IconButton(onClick = { onValueChange(value + step) }, modifier = Modifier.size(18.dp)) {
-            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+fun SurgicalControl(label: String, value: Int, modifier: Modifier = Modifier, step: Int = 1, onValueChange: (Int) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically, 
+        modifier = modifier
+            .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
+            .padding(2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = DukeYellow, fontSize = 7.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onValueChange(value - step) }, modifier = Modifier.size(18.dp)) {
+                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+            }
+            Text("$value", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            IconButton(onClick = { onValueChange(value + step) }, modifier = Modifier.size(18.dp)) {
+                Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+            }
         }
     }
 }
@@ -1427,6 +1537,7 @@ fun ExportDialog(sequence: List<SequenceStep>, onDismiss: () -> Unit) {
 fun SequenceSprite(
     sequence: List<SequenceStep>,
     isPlaying: Boolean,
+    loopMode: SequenceLoopMode = SequenceLoopMode.NONE,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1450,13 +1561,21 @@ fun SequenceSprite(
             if (currentLoopCount + 1 < currentStep.loopCount) {
                 currentLoopCount++
             } else {
-                if (currentStepIndex + 1 < sequence.size) {
+                if (loopMode == SequenceLoopMode.ONE) {
+                    // Repeat current step indefinitely
+                    currentLoopCount = 0
+                } else if (currentStepIndex + 1 < sequence.size) {
                     currentStepIndex++
                     currentLoopCount = 0
                 } else {
-                    onFinished()
-                    currentStepIndex = 0
-                    currentLoopCount = 0
+                    if (loopMode == SequenceLoopMode.ALL) {
+                        currentStepIndex = 0
+                        currentLoopCount = 0
+                    } else {
+                        onFinished()
+                        currentStepIndex = 0
+                        currentLoopCount = 0
+                    }
                 }
             }
         }
@@ -1541,22 +1660,28 @@ fun ScannerGrid(searchQuery: String, sequence: List<SequenceStep>, onUpdateSeque
                     onClick = { /* Could be preview */ },
                     onLongClick = { editingAsset = asset },
                     onAddClick = {
-                        // Load metadata to get correct frameCount/duration (prioritize overrides)
                         try {
                             val override = SettingsManager.getAssetMetadata(context, asset)
-                            if (override != null) {
-                                val fCount = override.get("frame_count").asInt
-                                val dur = override.get("duration").asInt
-                                onUpdateSequence(sequence + SequenceStep(asset, durationMs = dur, frameCount = fCount))
+                            val newStep = if (override != null) {
+                                SequenceStep(
+                                    assetName = asset,
+                                    durationMs = override.get("duration")?.asInt ?: 600,
+                                    frameCount = override.get("frame_count")?.asInt ?: 4,
+                                    startFrame = override.get("start_frame")?.asInt ?: 0,
+                                    isReversed = override.get("is_reversed")?.asBoolean ?: false
+                                )
                             } else {
                                 val jsonString = context.assets.open("animations/$asset.json").bufferedReader().use { it.readText() }
                                 val json = Gson().fromJson(jsonString, JsonObject::class.java)
-                                val fCount = json.get("frame_count")?.asInt ?: 1
-                                val dur = json.get("duration")?.asInt ?: 600
-                                onUpdateSequence(sequence + SequenceStep(asset, durationMs = dur, frameCount = fCount))
+                                SequenceStep(
+                                    assetName = asset,
+                                    durationMs = json.get("duration")?.asInt ?: 600,
+                                    frameCount = json.get("frame_count")?.asInt ?: 4
+                                )
                             }
+                            onUpdateSequence(sequence.toMutableList().apply { add(newStep) })
                         } catch (e: Exception) {
-                            onUpdateSequence(sequence + SequenceStep(asset)) // Fallback
+                            onUpdateSequence(sequence.toMutableList().apply { add(SequenceStep(asset)) })
                         }
                     }
                 )
