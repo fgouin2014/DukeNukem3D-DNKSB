@@ -1,6 +1,7 @@
 package com.lastchance.dukesoundboard
 
 import android.content.Context
+import android.content.Intent
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
@@ -52,17 +53,21 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 
 // --- Fuzzy Search Extension ---
 fun String.fuzzyMatch(query: String): Boolean {
-    if (query.isEmpty()) return true
-    var queryIdx = 0
-    val target = this.lowercase()
-    val q = query.lowercase()
-    for (char in target) {
-        if (char == q[queryIdx]) {
-            queryIdx++
-            if (queryIdx == q.length) return true
-        }
+    if (query.isBlank()) return true
+    val cleanQuery = query.trim().lowercase()
+    val cleanText = this.lowercase().replace("_", " ") // Normalize underscores to spaces
+    
+    // 1. Exact contains (best)
+    if (cleanText.contains(cleanQuery)) return true
+    
+    // 2. Word-based matching (split query into words)
+    val queryWords = cleanQuery.split(" ").filter { it.isNotBlank() }
+    if (queryWords.isEmpty()) return true
+    
+    // All query words must be present in some form
+    return queryWords.all { word ->
+        cleanText.contains(word)
     }
-    return false
 }
 
 // --- Theme Colors ---
@@ -75,6 +80,7 @@ object SettingsManager {
     private const val PREFS_NAME = "duke_prefs"
     private const val KEY_SHOW_VIDEO = "show_video_intro"
     private const val KEY_FAVORITES = "favorites_list"
+    private const val KEY_SEQUENCES = "saved_sequences"
 
     fun shouldShowVideo(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -103,6 +109,64 @@ object SettingsManager {
         }
         prefs.edit().putStringSet(KEY_FAVORITES, favs).apply()
         return isNowFavorite
+    }
+
+    fun saveSequence(context: Context, name: String, steps: List<SequenceStep>) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val sequences = getSequences(context).toMutableMap()
+        sequences[name] = steps
+        val json = Gson().toJson(sequences)
+        prefs.edit().putString(KEY_SEQUENCES, json).apply()
+    }
+
+    fun deleteSequence(context: Context, name: String) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val sequences = getSequences(context).toMutableMap()
+        sequences.remove(name)
+        val json = Gson().toJson(sequences)
+        prefs.edit().putString(KEY_SEQUENCES, json).apply()
+    }
+
+    fun getSequences(context: Context): Map<String, List<SequenceStep>> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val json = prefs.getString(KEY_SEQUENCES, null) ?: return emptyMap()
+        val type = object : com.google.gson.reflect.TypeToken<Map<String, List<SequenceStep>>>() {}.type
+        return Gson().fromJson(json, type) ?: emptyMap()
+    }
+
+    fun exportBackup(context: Context): String {
+        return Gson().toJson(getSequences(context))
+    }
+
+    fun importBackup(context: Context, json: String): Boolean {
+        return try {
+            val type = object : com.google.gson.reflect.TypeToken<Map<String, List<SequenceStep>>>() {}.type
+            val imported: Map<String, List<SequenceStep>> = Gson().fromJson(json, type)
+            val current = getSequences(context).toMutableMap()
+            current.putAll(imported)
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putString(KEY_SEQUENCES, Gson().toJson(current)).apply()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    private const val KEY_METADATA_OVERRIDES = "metadata_overrides"
+
+    fun saveAssetMetadata(context: Context, assetName: String, metadata: JsonObject) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val json = prefs.getString(KEY_METADATA_OVERRIDES, "{}")
+        val overrides = Gson().fromJson(json, JsonObject::class.java)
+        overrides.add(assetName, metadata)
+        prefs.edit().putString(KEY_METADATA_OVERRIDES, Gson().toJson(overrides)).apply()
+    }
+
+    fun getAssetMetadata(context: Context, assetName: String): JsonObject? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val json = prefs.getString(KEY_METADATA_OVERRIDES, "{}")
+        val overrides = Gson().fromJson(json, JsonObject::class.java)
+        return if (overrides.has(assetName)) overrides.getAsJsonObject(assetName) else null
     }
 }
 
@@ -177,6 +241,8 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var showSettings by remember { mutableStateOf(false) }
 
+    var sequence by remember { mutableStateOf(listOf<SequenceStep>()) }
+
     fun playSound(resId: Int) {
         mediaPlayer?.stop()
         mediaPlayer?.release()
@@ -235,11 +301,19 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
                     Tab(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index; searchQuery = "" },
+                        icon = {
+                            Icon(
+                                imageVector = category.icon,
+                                contentDescription = null,
+                                tint = if (selectedTab == index) DukeYellow else Color.Gray,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
                         text = {
                             Text(
                                 category.label,
                                 fontWeight = FontWeight.Black,
-                                fontSize = 12.sp,
+                                fontSize = 10.sp,
                                 color = if (selectedTab == index) DukeYellow else Color.Gray
                             )
                         }
@@ -269,9 +343,10 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
             // Grid of Sounds filtered by tab + search
             when (tabs[selectedTab]) {
                 SoundCategory.SHOWROOM -> ShowroomGrid(searchQuery)
-                SoundCategory.SCANNER -> ScannerGrid(searchQuery)
+                SoundCategory.SCANNER -> ScannerGrid(searchQuery, sequence, onUpdateSequence = { sequence = it })
                 SoundCategory.LAB -> LabGrid(searchQuery, onSoundClick = { playSound(it) }, onSoundStop = { stopSound() })
-                SoundCategory.SEQUENCER -> SequencerGrid()
+                SoundCategory.CREATIONS -> CreationsGrid(searchQuery, onEditSequence = { sequence = it; selectedTab = tabs.indexOf(SoundCategory.SEQUENCER) })
+                SoundCategory.SEQUENCER -> SequencerGrid(sequence, onUpdate = { sequence = it })
                 SoundCategory.FAVORITES -> {
                     var favorites by remember { mutableStateOf(SettingsManager.getFavorites(context)) }
                     val filteredSounds = SoundRegistry.sounds.filter {
@@ -502,21 +577,26 @@ fun SoundCard(sound: SoundQuote, isFavorite: Boolean = false, onToggleFavorite: 
 
 data class SequenceStep(
     val assetName: String,
-    val durationMs: Long = 600,
+    val durationMs: Int = 100,
+    val frameCount: Int = 4,
+    val startFrame: Int = 0,
     val loopCount: Int = 1,
-    val isMirrored: Boolean = false
+    val isMirrored: Boolean = false,
+    val isReversed: Boolean = false,
+    val soundResName: String? = null
 )
 
-enum class SoundCategory(val label: String) {
-    FAVORITES("FAVORITES"),
-    THE_KING("THE KING"),
-    BABES("BABES"),
-    ALIEN_SCUM("ALIEN SCUM"),
-    KABOOM("KABOOM"),
-    SHOWROOM("SHOWROOM"),
-    SCANNER("SCANNER"),
-    LAB("LAB"),
-    SEQUENCER("SEQUENCER")
+enum class SoundCategory(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    THE_KING("THE KING", Icons.Default.Face),
+    BABES("BABES", Icons.Default.Favorite),
+    ALIEN_SCUM("ALIEN SCUM", Icons.Default.Warning),
+    KABOOM("KABOOM", Icons.Default.Notifications),
+    SHOWROOM("SHOWROOM", Icons.Default.PlayArrow),
+    LAB("LAB", Icons.Default.Build),
+    FAVORITES("FAVORITES", Icons.Default.Star),
+    CREATIONS("MY CREATIONS", Icons.Default.Create),
+    SCANNER("SCANNER", Icons.Default.Search),
+    SEQUENCER("SEQUENCER", Icons.Default.List)
 }
 
 data class SoundQuote(
@@ -751,18 +831,65 @@ fun LabGrid(searchQuery: String, onSoundClick: (Int) -> Unit, onSoundStop: () ->
 }
 
 @Composable
-fun SequencerGrid() {
+fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
-    var currentSequence by remember { mutableStateOf(listOf<SequenceStep>()) }
     var showAssetPicker by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var isPreviewPlaying by remember { mutableStateOf(false) }
+
+    var showSaveDialog by remember { mutableStateOf(false) }
+    var saveName by remember { mutableStateOf("") }
+    
+    var showSoundPicker by remember { mutableStateOf(false) }
+    var soundStepIndex by remember { mutableStateOf(-1) }
+
+    if (showSoundPicker && soundStepIndex != -1) {
+        SoundPickerDialog(
+            onDismiss = { showSoundPicker = false },
+            onSoundSelected = { resName ->
+                val newList = sequence.toMutableList()
+                newList[soundStepIndex] = newList[soundStepIndex].copy(soundResName = resName)
+                onUpdate(newList)
+                showSoundPicker = false
+            }
+        )
+    }
+
+    if (showSaveDialog) {
+        AlertDialog(
+            onDismissRequest = { showSaveDialog = false },
+            title = { Text("Save Creation", color = DukeYellow) },
+            containerColor = DukeDark,
+            text = {
+                TextField(
+                    value = saveName,
+                    onValueChange = { saveName = it },
+                    placeholder = { Text("Enter name (e.g. Boss Dance)") },
+                    colors = TextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (saveName.isNotBlank()) {
+                            SettingsManager.saveSequence(context, saveName, sequence)
+                            showSaveDialog = false
+                            saveName = ""
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = DukeYellow)
+                ) {
+                    Text("SAVE", color = Color.Black)
+                }
+            }
+        )
+    }
 
     if (showAssetPicker) {
         AssetPickerDialog(
             onDismiss = { showAssetPicker = false },
             onAssetSelected = { asset ->
-                currentSequence = currentSequence + SequenceStep(asset)
+                onUpdate(sequence + SequenceStep(asset))
                 showAssetPicker = false
             }
         )
@@ -770,7 +897,7 @@ fun SequencerGrid() {
 
     if (showExportDialog) {
         ExportDialog(
-            sequence = currentSequence,
+            sequence = sequence,
             onDismiss = { showExportDialog = false }
         )
     }
@@ -783,11 +910,11 @@ fun SequencerGrid() {
             shape = RoundedCornerShape(16.dp)
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                if (currentSequence.isEmpty()) {
+                if (sequence.isEmpty()) {
                     Text("Empty Sequence", color = Color.Gray)
                 } else {
                     SequenceSprite(
-                        sequence = currentSequence,
+                        sequence = sequence,
                         isPlaying = isPreviewPlaying,
                         onFinished = { isPreviewPlaying = false },
                         modifier = Modifier.fillMaxSize()
@@ -811,24 +938,38 @@ fun SequencerGrid() {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Controls
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = { showAssetPicker = true },
                 colors = ButtonDefaults.buttonColors(containerColor = DukeYellow),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.weight(1f)
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = Color.Black)
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("ADD STEP", color = Color.Black, fontWeight = FontWeight.Bold)
+                Text("ADD", color = Color.Black, fontWeight = FontWeight.Bold)
+            }
+
+            Button(
+                onClick = { showSaveDialog = true },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Green.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(8.dp),
+                enabled = sequence.isNotEmpty(),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = Color.White)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("SAVE", color = Color.White)
             }
 
             Button(
                 onClick = { showExportDialog = true },
                 colors = ButtonDefaults.buttonColors(containerColor = DukeGray),
                 shape = RoundedCornerShape(8.dp),
-                enabled = currentSequence.isNotEmpty()
+                enabled = sequence.isNotEmpty(),
+                modifier = Modifier.weight(1f)
             ) {
-                Text("EXPORT JSON", color = DukeYellow)
+                Text("JSON", color = DukeYellow, fontSize = 10.sp)
             }
         }
 
@@ -839,44 +980,48 @@ fun SequencerGrid() {
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(currentSequence.size) { index ->
-                val step = currentSequence[index]
+            items(sequence.size) { index ->
+                val step = sequence[index]
                 SequenceStepItem(
                     step = step,
-                    onDelete = { currentSequence = currentSequence.toMutableList().apply { removeAt(index) } },
+                    onDelete = { onUpdate(sequence.toMutableList().apply { removeAt(index) }) },
                     onUpdate = { newStep -> 
-                        currentSequence = currentSequence.toMutableList().apply { set(index, newStep) }
+                        onUpdate(sequence.toMutableList().apply { set(index, newStep) })
+                    },
+                    onPickSound = {
+                        soundStepIndex = index
+                        showSoundPicker = true
                     },
                     onMoveUp = {
                         if (index > 0) {
-                            val list = currentSequence.toMutableList()
+                            val list = sequence.toMutableList()
                             val item = list.removeAt(index)
                             list.add(index - 1, item)
-                            currentSequence = list
+                            onUpdate(list)
                         }
                     },
                     onMoveDown = {
-                        if (index < currentSequence.size - 1) {
-                            val list = currentSequence.toMutableList()
+                        if (index < sequence.size - 1) {
+                            val list = sequence.toMutableList()
                             val item = list.removeAt(index)
                             list.add(index + 1, item)
-                            currentSequence = list
+                            onUpdate(list)
                         }
                     },
                     onMoveToTop = {
                         if (index > 0) {
-                            val list = currentSequence.toMutableList()
+                            val list = sequence.toMutableList()
                             val item = list.removeAt(index)
                             list.add(0, item)
-                            currentSequence = list
+                            onUpdate(list)
                         }
                     },
                     onMoveToBottom = {
-                        if (index < currentSequence.size - 1) {
-                            val list = currentSequence.toMutableList()
+                        if (index < sequence.size - 1) {
+                            val list = sequence.toMutableList()
                             val item = list.removeAt(index)
-                            list.add(item) // Adds to the end of the current mutable list
-                            currentSequence = list
+                            list.add(item)
+                            onUpdate(list)
                         }
                     }
                 )
@@ -893,7 +1038,8 @@ fun SequenceStepItem(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onMoveToTop: () -> Unit,
-    onMoveToBottom: () -> Unit
+    onMoveToBottom: () -> Unit,
+    onPickSound: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -924,25 +1070,64 @@ fun SequenceStepItem(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(step.assetName.uppercase(), color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                Text("Loops: ${step.loopCount} | Dur: ${step.durationMs}ms", color = Color.Gray, fontSize = 9.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Loops: ${step.loopCount} | Dur: ${step.durationMs}ms", color = Color.Gray, fontSize = 9.sp)
+                    if (step.startFrame != 0 || step.isReversed) {
+                        Spacer(Modifier.width(4.dp))
+                        Text("| Slice: ${step.startFrame}..${step.startFrame + step.frameCount - 1}${if(step.isReversed) " (REV)" else ""}", color = DukeYellow.copy(alpha = 0.7f), fontSize = 9.sp)
+                    }
+                    if (step.soundResName != null) {
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Default.Notifications, contentDescription = null, tint = DukeYellow, modifier = Modifier.size(10.dp))
+                        Text(step.soundResName.split("_").last(), color = DukeYellow, fontSize = 9.sp)
+                    }
+                }
             }
             
-            // Loop Count Control
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onUpdate(step.copy(isMirrored = !step.isMirrored)) }, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        Icons.Default.Refresh, 
-                        contentDescription = "Mirror", 
-                        tint = if (step.isMirrored) DukeYellow else Color.White.copy(alpha = 0.5f)
-                    )
+            // Sound Picker
+            IconButton(onClick = onPickSound, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.Default.Notifications, 
+                    contentDescription = "Sound", 
+                    tint = if (step.soundResName != null) DukeYellow else Color.White.copy(alpha = 0.4f)
+                )
+            }
+
+            // Main Controls (Mirror, Loops, Reverse)
+            Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Mirror
+                    IconButton(onClick = { onUpdate(step.copy(isMirrored = !step.isMirrored)) }, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Mirror", tint = if (step.isMirrored) DukeYellow else Color.White.copy(alpha = 0.5f), modifier = Modifier.size(18.dp))
+                    }
+                    // Reverse
+                    IconButton(onClick = { onUpdate(step.copy(isReversed = !step.isReversed)) }, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            Icons.Default.PlayArrow, 
+                            contentDescription = "Reverse", 
+                            tint = if (step.isReversed) DukeYellow else Color.White.copy(alpha = 0.5f), 
+                            modifier = Modifier.size(18.dp).graphicsLayer { rotationY = if (step.isReversed) 180f else 0f }
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    // Loops
+                    IconButton(onClick = { onUpdate(step.copy(loopCount = (step.loopCount - 1).coerceAtLeast(1))) }, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White)
+                    }
+                    Text("${step.loopCount}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = { onUpdate(step.copy(loopCount = step.loopCount + 1)) }, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White)
+                    }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = { onUpdate(step.copy(loopCount = (step.loopCount - 1).coerceAtLeast(1))) }, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White)
-                }
-                Text("${step.loopCount}", color = Color.White, fontSize = 12.sp)
-                IconButton(onClick = { onUpdate(step.copy(loopCount = step.loopCount + 1)) }, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White)
+                
+                // Surgical Controls Row (Start, Count, Duration)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // Start Frame
+                    SurgicalControl(label = "START", value = step.startFrame, onValueChange = { onUpdate(step.copy(startFrame = it.coerceAtLeast(0))) })
+                    // Frame Count
+                    SurgicalControl(label = "COUNT", value = step.frameCount, onValueChange = { onUpdate(step.copy(frameCount = it.coerceAtLeast(1))) })
+                    // Duration
+                    SurgicalControl(label = "DUR", value = step.durationMs, step = 50, onValueChange = { onUpdate(step.copy(durationMs = it.coerceAtLeast(50))) })
                 }
             }
 
@@ -954,35 +1139,256 @@ fun SequenceStepItem(
 }
 
 @Composable
+fun SurgicalControl(label: String, value: Int, step: Int = 1, onValueChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp)) {
+        Text(label, color = DukeYellow, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+        IconButton(onClick = { onValueChange(value - step) }, modifier = Modifier.size(18.dp)) {
+            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+        }
+        Text("$value", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        IconButton(onClick = { onValueChange(value + step) }, modifier = Modifier.size(18.dp)) {
+            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+        }
+    }
+}
+
+@Composable
+fun CreationsGrid(searchQuery: String, onEditSequence: (List<SequenceStep>) -> Unit) {
+    val context = LocalContext.current
+    var savedSequences by remember { mutableStateOf(SettingsManager.getSequences(context)) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importJson by remember { mutableStateOf("") }
+    
+    val filtered = savedSequences.filter { it.key.fuzzyMatch(searchQuery) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Backup Controls
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = { showImportDialog = true },
+                colors = ButtonDefaults.buttonColors(containerColor = DukeGray),
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("IMPORT", fontSize = 10.sp)
+            }
+            
+            Button(
+                onClick = {
+                    val json = SettingsManager.exportBackup(context)
+                    val sendIntent = Intent().apply {
+                        action = Intent.ACTION_SEND
+                        putExtra(Intent.EXTRA_TEXT, json)
+                        type = "text/plain"
+                    }
+                    val shareIntent = Intent.createChooser(sendIntent, "Export Creations Backup")
+                    context.startActivity(shareIntent)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = DukeYellow),
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Icon(Icons.Default.Share, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("BACKUP", color = Color.Black, fontSize = 10.sp)
+            }
+        }
+
+        if (showImportDialog) {
+            AlertDialog(
+                onDismissRequest = { showImportDialog = false },
+                title = { Text("Import Backup", color = DukeYellow) },
+                containerColor = DukeDark,
+                text = {
+                    Column {
+                        Text("Paste your backup JSON here:", color = Color.Gray, fontSize = 12.sp)
+                        TextField(
+                            value = importJson,
+                            onValueChange = { importJson = it },
+                            modifier = Modifier.fillMaxWidth().height(150.dp),
+                            colors = TextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = {
+                        if (SettingsManager.importBackup(context, importJson)) {
+                            savedSequences = SettingsManager.getSequences(context)
+                            showImportDialog = false
+                            importJson = ""
+                        }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = DukeYellow)) {
+                        Text("RESTORE", color = Color.Black)
+                    }
+                }
+            )
+        }
+
+        if (filtered.isEmpty()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("No creations saved yet.\nBuild one in the Sequencer!", color = Color.Gray, textAlign = TextAlign.Center)
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(1),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(filtered.keys.toList()) { name ->
+                    val sequence = filtered[name]!!
+                    CreationCard(
+                        name = name,
+                        sequence = sequence,
+                        onEdit = { onEditSequence(sequence) },
+                        onDelete = {
+                            SettingsManager.deleteSequence(context, name)
+                            savedSequences = SettingsManager.getSequences(context)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CreationCard(name: String, sequence: List<SequenceStep>, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var isPlaying by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = DukeGray.copy(alpha = 0.6f)),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, DukeGray)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text(name.uppercase(), color = DukeYellow, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text("${sequence.size} steps | ${sequence.sumOf { it.durationMs * it.loopCount }}ms total", color = Color.Gray, fontSize = 10.sp)
+                }
+                Row {
+                    IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White) }
+                    IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red.copy(alpha = 0.6f)) }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Large Preview Box (same as Sequencer)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                SequenceSprite(
+                    sequence = sequence,
+                    isPlaying = isPlaying,
+                    onFinished = { isPlaying = false },
+                    modifier = Modifier.fillMaxSize()
+                )
+                
+                IconButton(
+                    onClick = { isPlaying = !isPlaying },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                ) {
+                    Icon(
+                        if (isPlaying) Icons.Default.Close else Icons.Default.PlayArrow,
+                        contentDescription = null,
+                        tint = DukeYellow,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SoundPickerDialog(onDismiss: () -> Unit, onSoundSelected: (String) -> Unit) {
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredSounds = SoundRegistry.sounds.filter { it.text.fuzzyMatch(searchQuery) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("PICK A SOUND", color = DukeYellow, fontWeight = FontWeight.ExtraBold) },
+        containerColor = DukeDark,
+        text = {
+            Column {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search sound...") },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = TextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                )
+                LazyColumn(modifier = Modifier.height(300.dp)) {
+                    items(filteredSounds) { sound ->
+                        Text(
+                            text = sound.text,
+                            color = Color.White,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSoundSelected(sound.resName) }
+                                .padding(12.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = Color.Gray) } }
+    )
+}
+
+@Composable
 fun AssetPickerDialog(onDismiss: () -> Unit, onAssetSelected: (String) -> Unit) {
     val context = LocalContext.current
+    var searchQuery by remember { mutableStateOf("") }
+    
     val animations = remember {
         val root = context.assets.list("animations")?.filter { it.endsWith(".json") }?.map { it.removeSuffix(".json") } ?: emptyList()
         val monsters = context.assets.list("animations/monsters")?.filter { it.endsWith(".json") }?.map { "monsters/" + it.removeSuffix(".json") } ?: emptyList()
         (root + monsters).sorted()
     }
 
+    val filtered = animations.filter { it.fuzzyMatch(searchQuery) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Select Animation", color = DukeYellow) },
+        title = { Text("SELECT ANIMATION", color = DukeYellow, fontWeight = FontWeight.ExtraBold) },
         containerColor = DukeDark,
         text = {
-            LazyColumn(modifier = Modifier.height(400.dp)) {
-                items(animations) { anim ->
-                    Text(
-                        text = anim,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onAssetSelected(anim) }
-                            .padding(12.dp),
-                        color = Color.White
-                    )
+            Column {
+                TextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search animation...") },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    colors = TextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White)
+                )
+                LazyColumn(modifier = Modifier.height(400.dp)) {
+                    items(filtered) { asset ->
+                        Text(
+                            text = asset.split("/").last().replace("_", " ").uppercase(),
+                            color = Color.White,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onAssetSelected(asset) }
+                                .padding(12.dp)
+                        )
+                    }
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("CANCEL", color = DukeYellow) }
-        }
+        confirmButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = Color.Gray) } }
     )
 }
 
@@ -1026,23 +1432,31 @@ fun SequenceSprite(
 ) {
     var currentStepIndex by remember { mutableStateOf(0) }
     var currentLoopCount by remember { mutableStateOf(0) }
+    val context = LocalContext.current
     
     if (isPlaying && sequence.isNotEmpty()) {
         val currentStep = sequence[currentStepIndex]
         
         LaunchedEffect(currentStepIndex, currentLoopCount, isPlaying) {
-            delay(currentStep.durationMs)
+            // Trigger sound if present
+            currentStep.soundResName?.let { resName ->
+                val resId = context.resources.getIdentifier(resName, "raw", context.packageName)
+                if (resId != 0) {
+                    MediaPlayer.create(context, resId).start()
+                }
+            }
             
-            val nextLoop = currentLoopCount + 1
-            if (nextLoop < currentStep.loopCount) {
-                currentLoopCount = nextLoop
+            delay(currentStep.durationMs.toLong())
+            if (currentLoopCount + 1 < currentStep.loopCount) {
+                currentLoopCount++
             } else {
-                currentLoopCount = 0
-                val nextStep = currentStepIndex + 1
-                if (nextStep < sequence.size) {
-                    currentStepIndex = nextStep
+                if (currentStepIndex + 1 < sequence.size) {
+                    currentStepIndex++
+                    currentLoopCount = 0
                 } else {
-                    currentStepIndex = 0 // Loop the whole sequence
+                    onFinished()
+                    currentStepIndex = 0
+                    currentLoopCount = 0
                 }
             }
         }
@@ -1052,6 +1466,10 @@ fun SequenceSprite(
             isPlaying = true,
             isLooping = true, // We handle the loops externally
             isMirrored = sequence[currentStepIndex].isMirrored,
+            isReversed = sequence[currentStepIndex].isReversed,
+            startFrameOverride = sequence[currentStepIndex].startFrame,
+            frameCountOverride = sequence[currentStepIndex].frameCount,
+            durationOverride = sequence[currentStepIndex].durationMs,
             modifier = modifier
         )
     } else {
@@ -1060,6 +1478,11 @@ fun SequenceSprite(
             AnimatedSprite(
                 assetBase = sequence[0].assetName,
                 isPlaying = false,
+                isMirrored = sequence[0].isMirrored,
+                isReversed = sequence[0].isReversed,
+                startFrameOverride = sequence[0].startFrame,
+                frameCountOverride = sequence[0].frameCount,
+                durationOverride = sequence[0].durationMs,
                 modifier = modifier
             )
         }
@@ -1067,11 +1490,11 @@ fun SequenceSprite(
 }
 
 @Composable
-fun ScannerGrid(searchQuery: String) {
+fun ScannerGrid(searchQuery: String, sequence: List<SequenceStep>, onUpdateSequence: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
     var editingAsset by remember { mutableStateOf<String?>(null) }
     
-    val animations = remember(searchQuery) { // Re-filter on search change
+    val animations = remember(searchQuery) {
         try {
             val rootAnims = context.assets.list("animations")
                 ?.filter { it.endsWith(".json") }
@@ -1109,11 +1532,33 @@ fun ScannerGrid(searchQuery: String) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(animations) { anim ->
+            items(animations) { asset ->
+                val count = sequence.count { it.assetName == asset }
                 AnimationCard(
-                    assetBase = anim, 
-                    title = anim.replace("_", " ").uppercase(),
-                    onLongClick = { editingAsset = anim }
+                    assetBase = asset, 
+                    title = asset.split("/").last().replace("_", " ").uppercase(),
+                    iterationCount = count,
+                    onClick = { /* Could be preview */ },
+                    onLongClick = { editingAsset = asset },
+                    onAddClick = {
+                        // Load metadata to get correct frameCount/duration (prioritize overrides)
+                        try {
+                            val override = SettingsManager.getAssetMetadata(context, asset)
+                            if (override != null) {
+                                val fCount = override.get("frame_count").asInt
+                                val dur = override.get("duration").asInt
+                                onUpdateSequence(sequence + SequenceStep(asset, durationMs = dur, frameCount = fCount))
+                            } else {
+                                val jsonString = context.assets.open("animations/$asset.json").bufferedReader().use { it.readText() }
+                                val json = Gson().fromJson(jsonString, JsonObject::class.java)
+                                val fCount = json.get("frame_count")?.asInt ?: 1
+                                val dur = json.get("duration")?.asInt ?: 600
+                                onUpdateSequence(sequence + SequenceStep(asset, durationMs = dur, frameCount = fCount))
+                            }
+                        } catch (e: Exception) {
+                            onUpdateSequence(sequence + SequenceStep(asset)) // Fallback
+                        }
+                    }
                 )
             }
         }
@@ -1130,16 +1575,31 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
     var isLoaded by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var isMirroredPreview by remember { mutableStateOf(false) }
+    var isReversedPreview by remember { mutableStateOf(false) }
+    var startFrame by remember { mutableStateOf("0") }
 
     // Load initial data
     LaunchedEffect(assetBase) {
         try {
-            val jsonString = context.assets.open("animations/$assetBase.json").bufferedReader().use { it.readText() }
-            val json = Gson().fromJson(jsonString, JsonObject::class.java)
-            if (frameCount == "0" || frameCount == "") frameCount = json.get("frame_count")?.asString ?: "1"
-            if (duration == "0" || duration == "") duration = json.get("duration")?.asString ?: "600"
-            if (frameWidth == "0" || frameWidth == "") frameWidth = json.get("frame_width")?.asString ?: "128"
-            if (frameHeight == "0" || frameHeight == "") frameHeight = json.get("frame_height")?.asString ?: "128"
+            // Check overrides first
+            val override = SettingsManager.getAssetMetadata(context, assetBase)
+            if (override != null) {
+                frameCount = override.get("frame_count")?.asString ?: "1"
+                duration = override.get("duration")?.asString ?: "600"
+                frameWidth = override.get("frame_width")?.asString ?: "128"
+                frameHeight = override.get("frame_height")?.asString ?: "128"
+                startFrame = override.get("start_frame")?.asString ?: "0"
+                isReversedPreview = override.get("is_reversed")?.asBoolean ?: false
+            } else {
+                val jsonString = context.assets.open("animations/$assetBase.json").bufferedReader().use { it.readText() }
+                val json = Gson().fromJson(jsonString, JsonObject::class.java)
+                if (frameCount == "0" || frameCount == "") frameCount = json.get("frame_count")?.asString ?: "1"
+                if (duration == "0" || duration == "") duration = json.get("duration")?.asString ?: "600"
+                if (frameWidth == "0" || frameWidth == "") frameWidth = json.get("frame_width")?.asString ?: "128"
+                if (frameHeight == "0" || frameHeight == "") frameHeight = json.get("frame_height")?.asString ?: "128"
+                startFrame = "0"
+                isReversedPreview = false
+            }
             isLoaded = true
         } catch (e: Exception) {
             e.printStackTrace()
@@ -1152,6 +1612,8 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
             addProperty("frame_width", frameWidth.toIntOrNull() ?: 0)
             addProperty("frame_height", frameHeight.toIntOrNull() ?: 0)
             addProperty("duration", duration.toIntOrNull() ?: 0)
+            addProperty("start_frame", startFrame.toIntOrNull() ?: 0)
+            addProperty("is_reversed", isReversedPreview)
         }
         AlertDialog(
             onDismissRequest = { showExport = false },
@@ -1162,7 +1624,28 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
                     Text(Gson().toJson(resultJson), color = Color.White, modifier = Modifier.background(Color.Black).padding(8.dp))
                 }
             },
-            confirmButton = { TextButton(onClick = { showExport = false }) { Text("OK", color = DukeYellow) } }
+            confirmButton = { 
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+                    val annotatedString = androidx.compose.ui.text.AnnotatedString(Gson().toJson(resultJson))
+                    
+                    TextButton(onClick = { 
+                        clipboardManager.setText(annotatedString)
+                    }) {
+                        Text("COPY JSON", color = DukeYellow)
+                    }
+
+                    Button(
+                        onClick = { 
+                            SettingsManager.saveAssetMetadata(context, assetBase, resultJson)
+                            showExport = false 
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = DukeYellow)
+                    ) {
+                        Text("APPLY & SAVE", color = Color.Black)
+                    }
+                }
+            }
         )
     }
 
@@ -1193,22 +1676,35 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
                             AnimatedSprite(
                                 assetBase = assetBase,
                                 isPlaying = true,
+                                startFrameOverride = startFrame.toIntOrNull() ?: 0,
                                 frameCountOverride = frameCount.toIntOrNull(),
                                 durationOverride = duration.toIntOrNull(),
                                 isMirrored = isMirroredPreview,
+                                isReversed = isReversedPreview,
                                 modifier = Modifier.fillMaxSize()
                             )
                             
-                            // Mirror Toggle Button Overlay
-                            IconButton(
-                                onClick = { isMirroredPreview = !isMirroredPreview },
-                                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Refresh, 
-                                    contentDescription = "Mirror Preview", 
-                                    tint = if (isMirroredPreview) DukeYellow else Color.White.copy(alpha = 0.5f)
-                                )
+                            // Toggles Overlay
+                            Row(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                IconButton(
+                                    onClick = { isReversedPreview = !isReversedPreview }
+                                ) {
+                                    Icon(
+                                        Icons.Default.PlayArrow, 
+                                        contentDescription = "Reverse Preview", 
+                                        tint = if (isReversedPreview) DukeYellow else Color.White.copy(alpha = 0.5f),
+                                        modifier = Modifier.graphicsLayer { rotationY = 180f }
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { isMirroredPreview = !isMirroredPreview }
+                                ) {
+                                    Icon(
+                                        Icons.Default.Refresh, 
+                                        contentDescription = "Mirror Preview", 
+                                        tint = if (isMirroredPreview) DukeYellow else Color.White.copy(alpha = 0.5f)
+                                    )
+                                }
                             }
                         }
                     }
@@ -1229,6 +1725,23 @@ fun MetadataEditorDialog(assetBase: String, onDismiss: () -> Unit) {
                         onDecrement = { duration = (duration.toIntOrNull()?.minus(50)?.coerceAtLeast(50) ?: 50).toString() },
                         onIncrement = { duration = (duration.toIntOrNull()?.plus(50) ?: 50).toString() }
                     )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MetadataCardItem(
+                            label = "START FRAME", 
+                            value = startFrame, 
+                            onDecrement = { startFrame = (startFrame.toIntOrNull()?.minus(1)?.coerceAtLeast(0) ?: 0).toString() },
+                            onIncrement = { startFrame = (startFrame.toIntOrNull()?.plus(1) ?: 1).toString() },
+                            modifier = Modifier.weight(1f)
+                        )
+                        MetadataCardItem(
+                            label = "SLICE COUNT", 
+                            value = frameCount, 
+                            onDecrement = { frameCount = (frameCount.toIntOrNull()?.minus(1)?.coerceAtLeast(1) ?: 1).toString() },
+                            onIncrement = { frameCount = (frameCount.toIntOrNull()?.plus(1) ?: 1).toString() },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         MetadataCardItem(
@@ -1324,7 +1837,14 @@ data class TestSpec(val text: String, val anim: String, val isLoop: Boolean, val
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun AnimationCard(assetBase: String, title: String, onLongClick: () -> Unit = {}) {
+fun AnimationCard(
+    assetBase: String, 
+    title: String, 
+    iterationCount: Int = 0,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    onAddClick: (() -> Unit)? = null
+) {
     var isPlaying by remember { mutableStateOf(false) }
     var isLoopingOverride by remember { mutableStateOf(false) }
 
@@ -1334,6 +1854,7 @@ fun AnimationCard(assetBase: String, title: String, onLongClick: () -> Unit = {}
             .height(200.dp)
             .combinedClickable(
                 onClick = {
+                    onClick()
                     if (isPlaying) {
                         isPlaying = false
                     } else {
@@ -1348,26 +1869,72 @@ fun AnimationCard(assetBase: String, title: String, onLongClick: () -> Unit = {}
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, DukeGray)
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            AnimatedSprite(
-                assetBase = assetBase,
-                isPlaying = isPlaying,
-                isLooping = isLoopingOverride,
-                onAnimationEnd = { isPlaying = false },
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = if (isPlaying) "PAUSE" else "PLAY",
-                color = DukeYellow.copy(alpha = 0.5f),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(title, color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Sprite Preview
+            Column(
+                modifier = Modifier.fillMaxSize().padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    AnimatedSprite(
+                        assetBase = assetBase,
+                        isPlaying = isPlaying,
+                        isLooping = isLoopingOverride,
+                        onAnimationEnd = { isPlaying = false },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = if (isPlaying) "PAUSE" else "PLAY",
+                    color = DukeYellow.copy(alpha = 0.5f),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(title, color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                // Spacer for Action Bar if present
+                if (onAddClick != null) {
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+            }
+
+            // Bottom Action Bar (Only in Scanner)
+            if (onAddClick != null) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(40.dp)
+                        .background(Color.Black.copy(alpha = 0.7f))
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "SEQUENCE",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (iterationCount > 0) {
+                            Text(
+                                text = "x$iterationCount",
+                                color = DukeYellow,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            )
+                        }
+
+                        IconButton(onClick = onAddClick, modifier = Modifier.size(28.dp)) {
+                            Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.Green, modifier = Modifier.size(22.dp))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1380,8 +1947,10 @@ fun AnimatedSprite(
     onAnimationEnd: () -> Unit = {},
     modifier: Modifier = Modifier,
     frameCountOverride: Int? = null,
+    startFrameOverride: Int = 0,
     durationOverride: Int? = null,
-    isMirrored: Boolean = false
+    isMirrored: Boolean = false,
+    isReversed: Boolean = false
 ) {
     val context = LocalContext.current
     var currentFrame by remember { mutableStateOf(0) }
@@ -1398,37 +1967,52 @@ fun AnimatedSprite(
             val bitmap = BitmapFactory.decodeStream(inputStream)
             spriteSheet = bitmap.asImageBitmap()
 
-            val jsonStream = context.assets.open("animations/$assetBase.json")
-            val jsonReader = InputStreamReader(jsonStream)
-            val json = Gson().fromJson(jsonReader, JsonObject::class.java)
-            
-            totalFrames = frameCountOverride ?: json.get("frame_count").asInt
-            frameWidth = json.get("frame_width").asInt
-            frameHeight = json.get("frame_height").asInt
-            duration = durationOverride ?: json.get("duration").asInt
+            // Check overrides first
+            val override = SettingsManager.getAssetMetadata(context, assetBase)
+            if (override != null) {
+                totalFrames = frameCountOverride ?: override.get("frame_count").asInt
+                frameWidth = override.get("frame_width").asInt
+                frameHeight = override.get("frame_height").asInt
+                duration = durationOverride ?: override.get("duration").asInt
+            } else {
+                val jsonStream = context.assets.open("animations/$assetBase.json")
+                val jsonReader = InputStreamReader(jsonStream)
+                val json = Gson().fromJson(jsonReader, JsonObject::class.java)
+                
+                totalFrames = frameCountOverride ?: json.get("frame_count").asInt
+                frameWidth = json.get("frame_width").asInt
+                frameHeight = json.get("frame_height").asInt
+                duration = durationOverride ?: json.get("duration").asInt
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
     // Animation Loop
-    LaunchedEffect(isPlaying, totalFrames, isLooping, duration) {
-        if (isPlaying && totalFrames > 1) {
-            val frameDelay = (duration / totalFrames).toLong().coerceAtLeast(16L)
-            currentFrame = 0
-            if (isLooping) {
-                while (true) {
-                    delay(frameDelay)
-                    currentFrame = (currentFrame + 1) % totalFrames
+    LaunchedEffect(isPlaying, totalFrames, isLooping, duration, startFrameOverride, frameCountOverride, isReversed) {
+        if (isPlaying && totalFrames > 0) {
+            val actualFrameCount = frameCountOverride ?: totalFrames
+            val frameDelay = (duration / actualFrameCount).toLong().coerceAtLeast(16L)
+            
+            // Initialize frame
+            currentFrame = if (isReversed) startFrameOverride + actualFrameCount - 1 else startFrameOverride
+            
+            while (true) {
+                delay(frameDelay)
+                if (isReversed) {
+                    currentFrame = if (currentFrame > startFrameOverride) currentFrame - 1 else startFrameOverride + actualFrameCount - 1
+                } else {
+                    currentFrame = ((currentFrame - startFrameOverride + 1) % actualFrameCount) + startFrameOverride
                 }
-            } else {
-                // One Shot logic
-                for (i in 0 until totalFrames) {
-                    currentFrame = i
-                    delay(frameDelay)
+                
+                if (!isLooping && ((!isReversed && currentFrame == startFrameOverride) || (isReversed && currentFrame == startFrameOverride + actualFrameCount - 1))) {
+                    onAnimationEnd()
+                    break
                 }
-                onAnimationEnd()
             }
+        } else {
+            currentFrame = if (isReversed) startFrameOverride + (frameCountOverride ?: 1) - 1 else startFrameOverride
         }
     }
 
@@ -1463,7 +2047,8 @@ fun AnimatedSprite(
                         srcOffset = srcOffset,
                         srcSize = srcSize,
                         dstOffset = dstOffset,
-                        dstSize = dstSize
+                        dstSize = dstSize,
+                        filterQuality = androidx.compose.ui.graphics.FilterQuality.None
                     )
                 }
             }
