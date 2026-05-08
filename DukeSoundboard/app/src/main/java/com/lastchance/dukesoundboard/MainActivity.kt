@@ -49,6 +49,7 @@ import com.google.gson.JsonObject
 import kotlinx.coroutines.delay
 import java.io.InputStreamReader
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 
@@ -243,6 +244,7 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    var gridColumns by remember { mutableStateOf(2) }
 
     var sequence by remember { mutableStateOf(listOf<SequenceStep>()) }
 
@@ -281,6 +283,13 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
                         ) 
                     },
                     actions = {
+                                                IconButton(onClick = { gridColumns = if (gridColumns == 2) 1 else 2 }) {
+                            Icon(
+                                imageVector = if (gridColumns == 2) androidx.compose.material.icons.Icons.Default.List else androidx.compose.material.icons.Icons.Default.Menu, 
+                                contentDescription = "Toggle Grid Columns", 
+                                tint = DukeYellow
+                            )
+                        }
                         IconButton(onClick = { showSettings = true }) {
                             Icon(Icons.Default.Settings, contentDescription = "Settings", tint = DukeYellow)
                         }
@@ -345,11 +354,12 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
 
             // Grid of Sounds filtered by tab + search
             when (tabs[selectedTab]) {
-                SoundCategory.SHOWROOM -> ShowroomGrid(searchQuery)
-                SoundCategory.SCANNER -> ScannerGrid(searchQuery, sequence, onUpdateSequence = { sequence = it })
-                SoundCategory.LAB -> LabGrid(searchQuery, onSoundClick = { playSound(it) }, onSoundStop = { stopSound() })
-                SoundCategory.CREATIONS -> CreationsGrid(searchQuery, onEditSequence = { sequence = it; selectedTab = tabs.indexOf(SoundCategory.SEQUENCER) })
-                SoundCategory.SEQUENCER -> SequencerGrid(sequence, onUpdate = { sequence = it })
+                SoundCategory.SHOWROOM -> ShowroomGrid(searchQuery, gridColumns)
+                SoundCategory.SCANNER -> ScannerGrid(searchQuery, sequence, gridColumns, onUpdateSequence = { sequence = it })
+                SoundCategory.LAB -> LabGrid(searchQuery, gridColumns, onSoundClick = { playSound(it) }, onSoundStop = { stopSound() })
+                SoundCategory.CREATIONS -> CreationsGrid(searchQuery, gridColumns, onEditSequence = { sequence = it; selectedTab = tabs.indexOf(SoundCategory.SEQUENCER) })
+                SoundCategory.SEQUENCER -> SequencerGrid(sequence, gridColumns, onUpdate = { sequence = it })
+                SoundCategory.VACATION -> VacationGrid(searchQuery, gridColumns, onSoundClick = { playSound(it) }, onSoundStop = { stopSound() })
                 SoundCategory.FAVORITES -> {
                     var favorites by remember { mutableStateOf(SettingsManager.getFavorites(context)) }
                     val filteredSounds = SoundRegistry.sounds.filter {
@@ -362,7 +372,7 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
                         }
                     } else {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
+                            columns = GridCells.Fixed(gridColumns),
                             contentPadding = PaddingValues(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -393,7 +403,7 @@ fun DukeSoundboardApp(onReplayVideo: () -> Unit) {
                     }
 
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
+                        columns = GridCells.Fixed(gridColumns),
                         contentPadding = PaddingValues(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -599,7 +609,8 @@ enum class SoundCategory(val label: String, val icon: androidx.compose.ui.graphi
     FAVORITES("FAVORITES", Icons.Default.Star),
     CREATIONS("MY CREATIONS", Icons.Default.Create),
     SCANNER("SCANNER", Icons.Default.Search),
-    SEQUENCER("SEQUENCER", Icons.Default.List)
+    SEQUENCER("SEQUENCER", Icons.Default.List),
+    VACATION("VACATION", Icons.Default.Place)
 }
 
 data class SoundQuote(
@@ -764,7 +775,7 @@ object SoundRegistry {
 }
 
 @Composable
-fun ShowroomGrid(searchQuery: String) {
+fun ShowroomGrid(searchQuery: String, gridColumns: Int = 2) {
     // Extract unique animations from SoundRegistry that have been mapped
     val mappedAnimations = SoundRegistry.sounds
         .filter { it.animation != null }
@@ -780,7 +791,7 @@ fun ShowroomGrid(searchQuery: String) {
         }
     } else {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(gridColumns),
             contentPadding = PaddingValues(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -793,7 +804,7 @@ fun ShowroomGrid(searchQuery: String) {
 }
 
 @Composable
-fun LabGrid(searchQuery: String, onSoundClick: (Int) -> Unit, onSoundStop: () -> Unit) {
+fun LabGrid(searchQuery: String, gridColumns: Int = 2, onSoundClick: (Int) -> Unit, onSoundStop: () -> Unit) {
     val context = LocalContext.current
     // text, animation, isLoop, staticImage, resName
     val tests = listOf(
@@ -805,7 +816,7 @@ fun LabGrid(searchQuery: String, onSoundClick: (Int) -> Unit, onSoundStop: () ->
     ).filter { it.text.fuzzyMatch(searchQuery) || it.anim.fuzzyMatch(searchQuery) }
 
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = GridCells.Fixed(gridColumns),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -821,6 +832,49 @@ fun LabGrid(searchQuery: String, onSoundClick: (Int) -> Unit, onSoundStop: () ->
                 isLooping = spec.isLoop
             )
             
+            SoundCard(
+                sound = finalQuote,
+                onStop = onSoundStop,
+                onClick = {
+                    val resId = context.resources.getIdentifier(finalQuote.resName, "raw", context.packageName)
+                    if (resId != 0) onSoundClick(resId)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+fun VacationGrid(searchQuery: String, gridColumns: Int = 2, onSoundClick: (Int) -> Unit, onSoundStop: () -> Unit) {
+    val context = LocalContext.current
+    val tests = listOf(
+        // ---- Monsters (Vacation skins from VACATION.GRP) ----
+        TestSpec("Pig Cop", "vacation/engine_brutes/apigwalk", true, "dukeicon", "s_072"),
+        TestSpec("Octabrain", "vacation/engine_brutes/aoctawalk", true, "dukeicon", "s_072"),
+        TestSpec("Liz Troop", "vacation/engine_brutes/atroopwalking", true, "dukeicon", "s_072"),
+        TestSpec("Enforcer", "vacation/engine_brutes/alizwalking", true, "dukeicon", "s_072"),
+        TestSpec("Boss 1", "vacation/engine_brutes/aboss1walk", true, "dukeicon", "s_072"),
+        TestSpec("Boss 2", "vacation/engine_brutes/aboss2walk", true, "dukeicon", "s_072"),
+        TestSpec("Pig Cop Dying", "vacation/engine_brutes/apigdying", false, "dukeicon", "s_072"),
+        TestSpec("Pig Cop (Walk Right)", "vacation/engine_brutes/apig_walk_front_right", true, "dukeicon", "s_072")
+    ).filter { it.text.fuzzyMatch(searchQuery) || it.anim.fuzzyMatch(searchQuery) }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(gridColumns),
+        contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(tests) { spec ->
+            val finalQuote = SoundQuote(
+                text = spec.text,
+                resName = spec.resName,
+                imageName = spec.image,
+                category = SoundCategory.VACATION,
+                animation = spec.anim,
+                isLooping = spec.isLoop
+            )
             SoundCard(
                 sound = finalQuote,
                 onStop = onSoundStop,
@@ -884,7 +938,7 @@ fun MediaRepeatIcon(color: Color, isOne: Boolean = false, size: androidx.compose
 }
 
 @Composable
-fun SequencerGrid(sequence: List<SequenceStep>, onUpdate: (List<SequenceStep>) -> Unit) {
+fun SequencerGrid(sequence: List<SequenceStep>, gridColumns: Int = 2, onUpdate: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
     var showAssetPicker by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
@@ -1263,7 +1317,7 @@ fun SurgicalControl(label: String, value: Int, modifier: Modifier = Modifier, st
 }
 
 @Composable
-fun CreationsGrid(searchQuery: String, onEditSequence: (List<SequenceStep>) -> Unit) {
+fun CreationsGrid(searchQuery: String, gridColumns: Int = 2, onEditSequence: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
     var savedSequences by remember { mutableStateOf(SettingsManager.getSequences(context)) }
     var showImportDialog by remember { mutableStateOf(false) }
@@ -1345,7 +1399,7 @@ fun CreationsGrid(searchQuery: String, onEditSequence: (List<SequenceStep>) -> U
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(1),
+                columns = GridCells.Fixed(gridColumns),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.weight(1f)
@@ -1609,28 +1663,70 @@ fun SequenceSprite(
 }
 
 @Composable
-fun ScannerGrid(searchQuery: String, sequence: List<SequenceStep>, onUpdateSequence: (List<SequenceStep>) -> Unit) {
+fun ScannerGrid(searchQuery: String, sequence: List<SequenceStep>, gridColumns: Int = 2, onUpdateSequence: (List<SequenceStep>) -> Unit) {
     val context = LocalContext.current
     var editingAsset by remember { mutableStateOf<String?>(null) }
     
-    val animations = remember(searchQuery) {
+    // Navigation States
+    var selectedCategory by remember { mutableStateOf("monsters") }
+    var selectedMonster by remember { mutableStateOf("ALL") }
+    var selectedSubDir by remember { mutableStateOf<String?>(null) }
+    var isPreviewPlaying by remember { mutableStateOf(false) }
+    var loopMode by remember { mutableStateOf(SequenceLoopMode.NONE) }
+
+    // Dynamic Discovery of Categories
+    val categories: List<String> = remember {
         try {
-            val rootAnims = context.assets.list("animations")
+            val root = context.assets.list("animations") ?: emptyArray()
+            root.filter { !it.contains(".") }.sorted()
+        } catch (e: Exception) {
+            listOf("monsters", "vacation")
+        }
+    }
+
+    // Dynamic Discovery of Assets based on selection
+    val animations: List<String> = remember(searchQuery, selectedCategory, selectedSubDir, selectedMonster) {
+        try {
+            val path = if (selectedSubDir != null) "animations/$selectedCategory/$selectedSubDir" else "animations/$selectedCategory"
+            val allFiles = context.assets.list(path)
                 ?.filter { it.endsWith(".json") }
-                ?.map { it.removeSuffix(".json") }
+                ?.map { if (selectedSubDir != null) "$selectedCategory/$selectedSubDir/${it.removeSuffix(".json")}" else "$selectedCategory/${it.removeSuffix(".json")}" }
                 ?: emptyList()
 
-            val monsterAnims = context.assets.list("animations/monsters")
-                ?.filter { it.endsWith(".json") }
-                ?.map { "monsters/" + it.removeSuffix(".json") }
-                ?: emptyList()
-
-            (rootAnims + monsterAnims)
-                .filter { it.fuzzyMatch(searchQuery) }
-                .sorted()
+            allFiles.filter { asset ->
+                val fileName = asset.split("/").last()
+                val matchesMonster = selectedMonster == "ALL" || fileName.startsWith(selectedMonster, ignoreCase = true)
+                val matchesSearch = asset.fuzzyMatch(searchQuery)
+                matchesMonster && matchesSearch
+            }.sorted()
         } catch (e: Exception) {
             emptyList<String>()
         }
+    }
+
+    // Extract Monster names for sub-filtering
+    val monsterNames: List<String> = remember(selectedCategory, selectedSubDir) {
+        if (selectedCategory == "monsters" || (selectedCategory == "vacation" && selectedSubDir == "engine_brutes")) {
+            try {
+                val path = if (selectedSubDir != null) "animations/$selectedCategory/$selectedSubDir" else "animations/$selectedCategory"
+                context.assets.list(path)
+                    ?.filter { it.endsWith(".json") }
+                    ?.map { 
+                        val name = it.removeSuffix(".json")
+                        if (name.contains("_")) {
+                            val parts = name.split("_")
+                            if (name.startsWith("pig_cop")) "pig_cop"
+                            else if (name.startsWith("liz_troop")) "liz_troop"
+                            else parts[0]
+                        } else name
+                    }
+                    ?.distinct()
+                    ?.sorted()
+                    ?: emptyList()
+            } catch (e: Exception) {
+                emptyList()
+            }
+        } else emptyList()
     }
 
     if (editingAsset != null) {
@@ -1640,52 +1736,189 @@ fun ScannerGrid(searchQuery: String, sequence: List<SequenceStep>, onUpdateSeque
         )
     }
 
-    if (animations.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No animations found in assets/animations", color = Color.Gray)
-        }
-    } else {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    Column(modifier = Modifier.fillMaxSize()) {
+        // --- Level 1: Main Category Tabs ---
+        ScrollableTabRow(
+            selectedTabIndex = categories.indexOf(selectedCategory).coerceAtLeast(0),
+            containerColor = Color.Black.copy(alpha = 0.3f),
+            contentColor = DukeYellow,
+            edgePadding = 16.dp,
+            divider = {},
+            indicator = { tabPositions ->
+                val idx = categories.indexOf(selectedCategory).coerceAtLeast(0)
+                if (idx < tabPositions.size) {
+                    TabRowDefaults.Indicator(
+                        modifier = Modifier.tabIndicatorOffset(tabPositions[idx]),
+                        color = DukeYellow
+                    )
+                }
+            }
         ) {
-            items(animations) { asset ->
-                val count = sequence.count { it.assetName == asset }
+            categories.forEach { cat ->
+                Tab(
+                    selected = selectedCategory == cat,
+                    onClick = { 
+                        selectedCategory = cat
+                        selectedSubDir = null
+                        selectedMonster = "ALL"
+                    },
+                    text = { Text(cat.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Black) }
+                )
+            }
+        }
+
+        // --- Level 2 & 3: Sub-filtering Row ---
+        val subDirs = remember(selectedCategory) {
+            try {
+                context.assets.list("animations/$selectedCategory")?.filter { !it.contains(".") } ?: emptyList()
+            } catch (e: Exception) { emptyList<String>() }
+        }
+
+        if (subDirs.isNotEmpty() || monsterNames.isNotEmpty()) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.2f)).padding(vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (subDirs.isNotEmpty()) {
+                    item {
+                        FilterChip(
+                            selected = selectedSubDir == null,
+                            onClick = { selectedSubDir = null; selectedMonster = "ALL" },
+                            label = { Text("ALL", fontSize = 9.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = DukeYellow)
+                        )
+                    }
+                    items(subDirs) { sub ->
+                        FilterChip(
+                            selected = selectedSubDir == sub,
+                            onClick = { selectedSubDir = sub; selectedMonster = "ALL" },
+                            label = { Text(sub.uppercase(), fontSize = 9.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = DukeYellow)
+                        )
+                    }
+                }
+                
+                if (monsterNames.isNotEmpty()) {
+                    item { Box(modifier = Modifier.width(1.dp).height(24.dp).background(Color.Gray.copy(alpha = 0.3f))) }
+                    items(monsterNames) { name ->
+                        FilterChip(
+                            selected = selectedMonster == name,
+                            onClick = { selectedMonster = name },
+                            label = { Text(name.replace("_", " ").uppercase(), fontSize = 9.sp) },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.White.copy(alpha = 0.3f))
+                        )
+                    }
+                }
+            }
+        }
+
+        // --- Asset Grid ---
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(gridColumns),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            items(animations) { anim ->
+                val count = sequence.count { it.assetName == anim }
                 AnimationCard(
-                    assetBase = asset, 
-                    title = asset.split("/").last().replace("_", " ").uppercase(),
+                    assetBase = anim, 
+                    title = anim.split("/").last().replace("_", " ").uppercase(),
                     iterationCount = count,
-                    onClick = { /* Could be preview */ },
-                    onLongClick = { editingAsset = asset },
+                    onLongClick = { editingAsset = anim },
                     onAddClick = {
                         try {
-                            val override = SettingsManager.getAssetMetadata(context, asset)
+                            val override = SettingsManager.getAssetMetadata(context, anim)
                             val newStep = if (override != null) {
                                 SequenceStep(
-                                    assetName = asset,
+                                    assetName = anim,
                                     durationMs = override.get("duration")?.asInt ?: 600,
                                     frameCount = override.get("frame_count")?.asInt ?: 4,
                                     startFrame = override.get("start_frame")?.asInt ?: 0,
                                     isReversed = override.get("is_reversed")?.asBoolean ?: false
                                 )
                             } else {
-                                val jsonString = context.assets.open("animations/$asset.json").bufferedReader().use { it.readText() }
+                                val jsonString = context.assets.open("animations/$anim.json").bufferedReader().use { it.readText() }
                                 val json = Gson().fromJson(jsonString, JsonObject::class.java)
                                 SequenceStep(
-                                    assetName = asset,
+                                    assetName = anim,
                                     durationMs = json.get("duration")?.asInt ?: 600,
                                     frameCount = json.get("frame_count")?.asInt ?: 4
                                 )
                             }
                             onUpdateSequence(sequence.toMutableList().apply { add(newStep) })
                         } catch (e: Exception) {
-                            onUpdateSequence(sequence.toMutableList().apply { add(SequenceStep(asset)) })
+                            onUpdateSequence(sequence.toMutableList().apply { add(SequenceStep(anim)) })
                         }
+                    },
+                    onRemoveClick = {
+                        val lastIndex = sequence.findLast { it.assetName == anim }?.let { sequence.lastIndexOf(it) } ?: -1
+                        if (lastIndex != -1) onUpdateSequence(sequence.toMutableList().apply { removeAt(lastIndex) })
                     }
                 )
             }
+        }
+
+        // --- Professional Media Control Bar ---
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(DukeDark.copy(alpha = 0.9f))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Button(
+                onClick = { isPreviewPlaying = !isPreviewPlaying },
+                colors = ButtonDefaults.buttonColors(containerColor = DukeYellow),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.height(42.dp).weight(1f)
+            ) {
+                Icon(if (isPreviewPlaying) Icons.Default.Close else Icons.Default.PlayArrow, contentDescription = null, tint = Color.Black)
+                Spacer(Modifier.width(8.dp))
+                Text(if (isPreviewPlaying) "PAUSE" else "PLAY PREVIEW", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 12.sp)
+            }
+
+            Button(
+                onClick = { isPreviewPlaying = false },
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.size(42.dp),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                MediaStopIcon(Color.White)
+            }
+
+            IconButton(
+                onClick = {
+                    loopMode = when(loopMode) {
+                        SequenceLoopMode.NONE -> SequenceLoopMode.ONE
+                        SequenceLoopMode.ONE -> SequenceLoopMode.ALL
+                        SequenceLoopMode.ALL -> SequenceLoopMode.NONE
+                    }
+                },
+                modifier = Modifier.size(42.dp).background(Color.White.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+            ) {
+                MediaRepeatIcon(
+                    color = if (loopMode != SequenceLoopMode.NONE) DukeYellow else Color.White,
+                    isOne = loopMode == SequenceLoopMode.ONE
+                )
+            }
+        }
+    }
+    
+    // Preview Logic
+    if (isPreviewPlaying && sequence.isNotEmpty()) {
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f)), contentAlignment = Alignment.Center) {
+            SequenceSprite(
+                sequence = sequence,
+                isPlaying = true,
+                loopMode = loopMode,
+                onFinished = { if (loopMode == SequenceLoopMode.NONE) isPreviewPlaying = false },
+                modifier = Modifier.size(300.dp)
+            )
         }
     }
 }
@@ -1968,7 +2201,8 @@ fun AnimationCard(
     iterationCount: Int = 0,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
-    onAddClick: (() -> Unit)? = null
+    onAddClick: (() -> Unit)? = null,
+    onRemoveClick: (() -> Unit)? = null
 ) {
     var isPlaying by remember { mutableStateOf(false) }
     var isLoopingOverride by remember { mutableStateOf(false) }
@@ -2017,46 +2251,29 @@ fun AnimationCard(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(title, color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                // Spacer for Action Bar if present
-                if (onAddClick != null) {
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
+                Text(title, color = DukeYellow, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
             }
 
-            // Bottom Action Bar (Only in Scanner)
+            // Interaction Overlay
             if (onAddClick != null) {
                 Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(40.dp)
-                        .background(Color.Black.copy(alpha = 0.7f))
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "SEQUENCE",
-                        color = Color.White.copy(alpha = 0.6f),
-                        fontSize = 8.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (iterationCount > 0) {
-                            Text(
-                                text = "x$iterationCount",
-                                color = DukeYellow,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 14.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp)
-                            )
+                    if (iterationCount > 0 && onRemoveClick != null) {
+                        IconButton(onClick = onRemoveClick, modifier = Modifier.size(28.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Remove", tint = Color.Red, modifier = Modifier.size(16.dp))
                         }
-
-                        IconButton(onClick = onAddClick, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.Green, modifier = Modifier.size(22.dp))
-                        }
+                        Text(
+                            text = iterationCount.toString(),
+                            color = DukeYellow,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                    IconButton(onClick = onAddClick, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.Green, modifier = Modifier.size(20.dp))
                     }
                 }
             }

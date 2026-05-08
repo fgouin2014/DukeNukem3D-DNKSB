@@ -1,36 +1,37 @@
-# Android
-build/
-.gradle/
-local.properties
-*.apk
-*.ap_
-*.dex
-*.class
-bin/
-gen/
+# --- DukeSoundboard Global Gitignore ---
 
-# Recovered/Extracted folders (Large files)
-src_recovered/
-vacation_extracted/
-SPRITE_ENEMY/
-SPRITE_DUKE/
-DUKE_TILES/
-ALL_SPRITES_COLLECTION/
+# Android / Gradle
+**/build/
+**/.gradle/
+**/local.properties
+**/*.apk
+**/*.ap_
+**/*.dex
+**/*.class
+**/bin/
+**/gen/
 
-# IDE
+# IDEs
 .idea/
 *.iml
+.vscode/
 .DS_Store
 captures/
+Thumbs.db
+desktop.ini
 
-# Gradle
-.gradle/
-build/
-capture/
+# Recovered/Extracted folders (Keep these if you want them in the repo)
+# src_recovered/
+# vacation_extracted/
+# SPRITE_ENEMY/
+# SPRITE_DUKE/
+# DUKE_TILES/
+# ALL_SPRITES_COLLECTION/
 
 # Kotlin
 *.kotlin_module
 
-# OS
-Thumbs.db
-desktop.ini
+# Temporary / OS
+capture/
+*.log
+*.tmp
